@@ -1,9 +1,8 @@
-from django.contrib.contenttypes.fields import GenericForeignKey
-from django.contrib.contenttypes.models import ContentType
 from django.db import models
 
 from metadatax.utils import custom_fields
 from .equipment_model import EquipmentModel
+from metadatax.common.models import ResponsibleParty
 
 
 class Equipment(models.Model):
@@ -23,20 +22,9 @@ class Equipment(models.Model):
         help_text="Serial number of the equipment.",
     )
 
-    owner_type = models.ForeignKey(
-        ContentType,
-        on_delete=models.PROTECT,
-        limit_choices_to={
-            "app_label": "common",
-            "model__in": [
-                "person",
-                "team",
-                "institution",
-            ]
-        },
+    owner = models.ForeignKey(
+        ResponsibleParty, on_delete=models.PROTECT, related_name="owned_equipments"
     )
-    owner_id = models.PositiveBigIntegerField()
-    owner = GenericForeignKey("owner_type", "owner_id")
 
     purchase_date = custom_fields.DateField(
         null=True,

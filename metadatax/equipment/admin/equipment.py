@@ -6,7 +6,6 @@ from django_admin_multiple_choice_list_filter.list_filters import (
 )
 from django_extension.admin import ExtendedModelAdmin
 
-from metadatax.equipment.forms.equipment import EquipmentForm
 from metadatax.equipment.models import Equipment, StorageSpecification, RecorderSpecification, HydrophoneSpecification, \
     AcousticDetectorSpecification, EquipmentModelSpecification
 from metadatax.equipment.serializers import EquipmentSerializer
@@ -42,11 +41,10 @@ class EquipmentTypeFilter(MultipleChoiceListFilter):
 class EquipmentAdmin(ExtendedModelAdmin):
     actions = ["export", ]
     serializer = EquipmentSerializer
-    form = EquipmentForm
     list_display = [
         "serial_number",
         "model",
-        "owner_display",
+        "owner",
         "purchase_date",
         "name",
         "sensitivity",
@@ -55,7 +53,7 @@ class EquipmentAdmin(ExtendedModelAdmin):
         "serial_number",
         "model__name",
         "model__provider__name",
-        "model__provider__mail",
+        "owner__name",
         "name",
         "model__specification_relations__specification_type__model",
         "sensitivity",
@@ -76,7 +74,3 @@ class EquipmentAdmin(ExtendedModelAdmin):
         ]}
         )
     ]
-
-    @admin.display(description="Owner")
-    def owner_display(self, equipment: Equipment):
-        return f"{equipment.owner.__class__.__name__}: {equipment.owner}"

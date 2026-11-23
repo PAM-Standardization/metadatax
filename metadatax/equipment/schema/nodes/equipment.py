@@ -6,7 +6,7 @@ from django_filters import BooleanFilter
 from graphene import String
 import graphene_django_optimizer
 
-from metadatax.common.schema.unions import ContactUnion
+from metadatax.common.schema import ResponsiblePartyNode
 from metadatax.equipment.models import Equipment, EquipmentModelSpecification, StorageSpecification, \
     RecorderSpecification, HydrophoneSpecification, AcousticDetectorSpecification
 from .equipment_model import EquipmentModelNode
@@ -71,16 +71,12 @@ class EquipmentFilterSet(ExtendedFilterSet):
 
 class EquipmentNode(ExtendedNode):
     model = EquipmentModelNode()
+    owner = ResponsiblePartyNode()
 
     class Meta:
         model = Equipment
         fields = "__all__"
         filterset_class = EquipmentFilterSet
-
-    owner = ContactUnion()
-
-    def resolve_owner(self: Equipment, info):
-        return self.owner
 
     display_name = String(required=True)
 
