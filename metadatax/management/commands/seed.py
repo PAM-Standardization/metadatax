@@ -10,7 +10,7 @@ from metadatax.acquisition.models import (
     Project, Deployment, ChannelConfiguration,
 )
 from metadatax.acquisition.models.channel_configuration_specifications import ChannelConfigurationRecorderSpecification
-from metadatax.common.models import Person, Institution, Accessibility, Role, ContactRelation
+from metadatax.common.models import ResponsibleParty, Accessibility, Role, ContactRelation
 from metadatax.data.models import FileFormat
 from metadatax.equipment.models import (
     PlatformType,
@@ -28,21 +28,11 @@ class Contacts:
         self.command = command
 
         self.command.stdout.write("[CREATE] Contacts...", ending="\n")
-        self.OFB = self._create(Institution, {
-            "name": "OFB",
-            "mail": "contact@ofb.test"
-        })
-        self.JohnDoe = self._create(Person, {
-            "first_name": "John",
-            "last_name": "Doe",
-            "mail": "j.doe@ensta.test"
-        })
-        self.ENSTA = self._create(Institution, {
-            "name": "ENSTA",
-            "mail": "contact@ensta.test"
-        })
-        self.RTSYS = self._create(Institution, {"name": "RTSYS"})
-        self.HTI = self._create(Institution, {"name": "HTI"})
+        self.OFB: ResponsibleParty = self._create(ResponsibleParty, {"name": "OFB"})
+        self.JohnDoe: ResponsibleParty = self._create(ResponsibleParty, {"name": "John Doe"})
+        self.ENSTA: ResponsibleParty = self._create(ResponsibleParty, {"name": "ENSTA"})
+        self.RTSYS = self._create(ResponsibleParty, {"name": "RTSYS"})
+        self.HTI = self._create(ResponsibleParty, {"name": "HTI"})
 
     def _create(self, model, params):
         self.command.stdout.write(
@@ -75,8 +65,7 @@ class Equipments:
         self.recorder = Equipment.objects.create(
             model=model,
             serial_number="001",
-            owner_type=ContentType.objects.get_for_model(Institution),
-            owner_id=self.contacts.ENSTA.id,
+            owner=self.contacts.ENSTA,
         )
         self.command.stdout.write("✓", ending="\n")
 
@@ -91,8 +80,7 @@ class Equipments:
         self.hydrophone = Equipment.objects.create(
             model=model,
             serial_number="785465",
-            owner_type=ContentType.objects.get_for_model(Institution),
-            owner_id=self.contacts.ENSTA.id,
+            owner=self.contacts.ENSTA,
             sensitivity=-169.9
         )
         self.command.stdout.write("✓", ending="\n")
@@ -117,9 +105,9 @@ class Command(BaseCommand):
         # Create projects
         self.stdout.write("[CREATE] Projects...", ending="  ")
 
-        self.create_CETIROISE_project()
+        self.create_cetiroise_project()
 
-    def create_CETIROISE_project(self):
+    def create_cetiroise_project(self):
         # Project
         project = Project.objects.create(
             name="CETIROISE",
@@ -130,15 +118,13 @@ class Command(BaseCommand):
         project.contacts.add(
             ContactRelation.objects.create(
                 role=Role.MAIN_CONTACT,
-                contact_type=ContentType.objects.get_for_model(Institution),
-                contact_id=self.contacts.OFB.id,
+                contact=self.contacts.OFB,
             )
         )
         project.contacts.add(
             ContactRelation.objects.create(
                 role=Role.PROJECT_MANAGER,
-                contact_type=ContentType.objects.get_for_model(Person),
-                contact_id=self.contacts.JohnDoe.id,
+                contact=self.contacts.JohnDoe,
             )
         )
 
@@ -160,7 +146,7 @@ class Command(BaseCommand):
 
         # Deployments
         vessel = "Céladon"
-        deployment_A1 = Deployment.objects.create(
+        deployment_a1 = Deployment.objects.create(
             project=project,
             campaign=phase1,
             site=site_a,
@@ -186,16 +172,15 @@ class Command(BaseCommand):
             recovery_vessel=vessel,
         )
         contact_role = ContactRelation.objects.create(
-            contact_id=self.contacts.JohnDoe.id,
-            contact_type=ContentType.objects.get_for_model(Person),
+            contact=self.contacts.JohnDoe,
             role=Role.CONTACT_POINT,
         )
         for d in project.deployments.all():
             d.contacts.add(contact_role)
 
         file_format, _ = FileFormat.objects.get_or_create(name=".wav")
-        channel_A = ChannelConfiguration.objects.create(
-            deployment=deployment_A1,
+        channel_a = ChannelConfiguration.objects.create(
+            deployment=deployment_a1,
             recorder_specification=ChannelConfigurationRecorderSpecification.objects.create(
                 recorder=self.equipments.recorder,
                 hydrophone=self.equipments.hydrophone,
@@ -207,5 +192,5 @@ class Command(BaseCommand):
             continuous=True,
             instrument_depth=100,
         )
-        channel_A.recorder_specification.recording_formats.add(file_format)
+        channel_a.recorder_specification.recording_formats.add(file_format)
         self.stdout.write(" CETIROISE ✓\n")
