@@ -146,7 +146,7 @@ class ContactInfo(models.Model):
         verbose_name_plural = "contact info"
 
     def __str__(self):
-        return f"ContactInfo #{self.pk}"
+        return f"ContactInfo: {self.responsible_party}"
 
     hours_of_service = models.CharField(
         blank=True,
