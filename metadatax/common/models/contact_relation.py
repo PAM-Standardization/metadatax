@@ -1,8 +1,7 @@
-from django.contrib.contenttypes.fields import GenericForeignKey
-from django.contrib.contenttypes.models import ContentType
 from django.db import models
 
-from metadatax.common.models import Role
+from .__enums__ import Role
+from .responsible_party import ResponsibleParty
 
 
 class ContactRelation(models.Model):
@@ -15,17 +14,7 @@ class ContactRelation(models.Model):
 
     role = models.CharField(max_length=2, choices=Role.choices)
 
-    contact_type = models.ForeignKey(
-        ContentType,
+    contact = models.ForeignKey(
+        ResponsibleParty,
         on_delete=models.PROTECT,
-        limit_choices_to={
-            "app_label": "common",
-            "model__in": [
-                "person",
-                "team",
-                "institution",
-            ]
-        },
     )
-    contact_id = models.PositiveBigIntegerField()
-    contact = GenericForeignKey("contact_type", "contact_id")
