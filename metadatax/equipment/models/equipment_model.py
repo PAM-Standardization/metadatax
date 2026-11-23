@@ -2,7 +2,7 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
 
-from metadatax.common.models import Institution
+from metadatax.common.models import ResponsibleParty
 
 
 class EquipmentModel(models.Model):
@@ -21,7 +21,7 @@ class EquipmentModel(models.Model):
         help_text="Name of the model",
     )
     provider = models.ForeignKey(
-        Institution, on_delete=models.PROTECT, related_name="provided_equipments"
+        ResponsibleParty, on_delete=models.PROTECT, related_name="provided_equipments"
     )
 
     battery_slots_count = models.IntegerField(

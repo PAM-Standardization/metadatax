@@ -28,7 +28,7 @@ class SpecificationTypeFilter(MultipleChoiceListFilter):
             return queryset
         filters = Q()
         for model in self.value_as_list():
-            filters  = filters & Exists(
+            filters = filters & Exists(
                 EquipmentModelSpecification.objects.filter(
                     model_id=OuterRef('pk'),
                     specification_type__model=model
@@ -39,7 +39,7 @@ class SpecificationTypeFilter(MultipleChoiceListFilter):
 
 @admin.register(EquipmentModel)
 class EquipmentModelAdmin(ExtendedModelAdmin):
-    actions = ["export",]
+    actions = ["export", ]
     serializer = EquipmentModelSerializer
     form = EquipmentModelForm
     list_display = [
@@ -56,7 +56,6 @@ class EquipmentModelAdmin(ExtendedModelAdmin):
     search_fields = [
         "name",
         "provider__name",
-        "provider__mail",
         "specification_relations__specification_type__model",
     ]
     list_filter = [
@@ -142,7 +141,7 @@ class EquipmentModelAdmin(ExtendedModelAdmin):
         spec: StorageSpecification = rels.get(
             specification_type__model=StorageSpecification.__name__.lower()).specification
 
-        info  = []
+        info = []
         if spec.capacity is not None:
             info.append(f"Capacity: {spec.capacity}")
         if spec.type is not None:
@@ -162,7 +161,7 @@ class EquipmentModelAdmin(ExtendedModelAdmin):
             specification_type__model=RecorderSpecification.__name__.lower()
         ).specification
 
-        info  = []
+        info = []
         if spec.channels_count is not None:
             info.append(f"Channels: {spec.channels_count}")
 
@@ -190,7 +189,7 @@ class EquipmentModelAdmin(ExtendedModelAdmin):
             specification_type__model=HydrophoneSpecification.__name__.lower()
         ).specification
 
-        info  = []
+        info = []
         if spec.directivity is not None:
             info.append(HydrophoneDirectivity(spec.directivity).label)
 
@@ -222,7 +221,7 @@ class EquipmentModelAdmin(ExtendedModelAdmin):
         spec: AcousticDetectorSpecification = rels.get(
             specification_type__model=AcousticDetectorSpecification.__name__.lower()).specification
 
-        info  = []
+        info = []
         if spec.detected_labels.count() > 0:
             info.append("Labels: " + ", ".join([str(label) for label in spec.detected_labels.all()]))
 
