@@ -1,10 +1,12 @@
 from django_extension.schema.types import ExtendedEnumType
 
-from metadatax.common.models import Role, Accessibility
+from metadatax.common.models import Role, Accessibility, ResponsibleParty, Telephone
 
 __all__ = [
     'AccessibilityEnum',
     'RoleEnum',
+    'ResponsiblePartyKindEnum',
+    'TelephoneKindEnum',
 ]
 
 
@@ -29,3 +31,19 @@ class AccessibilityEnum(ExtendedEnumType):
     Confidential = 'C'
     UponRequest = 'R'
     OpenAccess = 'O'
+
+
+class ResponsiblePartyKindEnum(ExtendedEnumType):
+    class Meta:
+        enum = ResponsibleParty.Kind
+
+    Person = "PERSON"
+    Organization = "ORGANIZATION"
+
+
+class TelephoneKindEnum(ExtendedEnumType):
+    class Meta:
+        enum = Telephone.Kind
+
+    Voice = "VOICE"
+    Facsimile = "FACSIMILE"

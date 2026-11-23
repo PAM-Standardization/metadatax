@@ -35,15 +35,6 @@ class ResponsibleParty(models.Model):
         choices=Kind.choices,
         help_text="Kind of responsible party (person | organization)"
     )
-    parents = models.ManyToManyField(
-        "self",
-        blank=True,
-        help_text="Parent organization to this responsible party",
-        through="ResponsiblePartyParentRelation",
-        related_name="children",
-        symmetrical=False,
-        limit_choices_to={"kind": Kind.ORGANIZATION},
-    )
 
     external_id = models.CharField(
         blank=True,
@@ -75,6 +66,14 @@ class ResponsibleParty(models.Model):
     )
 
     @property
+    def parents(self) -> QuerySet["ResponsibleParty"]:
+        return ResponsibleParty.objects.filter(id__in=self.parent_relations.values_list('parent_id', flat=True))
+
+    @property
+    def children(self) -> QuerySet["ResponsibleParty"]:
+        return ResponsibleParty.objects.filter(id__in=self.children_relations.values_list('child_id', flat=True))
+
+    @property
     def individual_name(self) -> Optional[str]:
         if self.kind == self.Kind.PERSON:
             return self.name
@@ -96,6 +95,17 @@ class ResponsibleParty(models.Model):
     def current_parents(self) -> QuerySet["ResponsiblePartyParentRelation"]:
         return (
             self.parent_relations
+            .filter(
+                (Q(from_date__lte=datetime.date.today()) | Q(from_date__isnull=True))
+                & (Q(to_date__gte=datetime.date.today()) | Q(to_date__isnull=True))
+            )
+            .distinct()
+        )
+
+    @property
+    def current_children(self) -> QuerySet["ResponsiblePartyParentRelation"]:
+        return (
+            self.children_relations
             .filter(
                 (Q(from_date__lte=datetime.date.today()) | Q(from_date__isnull=True))
                 & (Q(to_date__gte=datetime.date.today()) | Q(to_date__isnull=True))
