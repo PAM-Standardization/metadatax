@@ -1,2 +1,1 @@
 from .tagged_item import TaggedItemForm
-from .person_institution_relation import PersonInstitutionRelationForm
