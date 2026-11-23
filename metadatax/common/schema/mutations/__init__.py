@@ -1,9 +1,7 @@
 from graphene import ObjectType
 
-from .institution import InstitutionMutation
-from .team import TeamMutation
-from .person import CreatePerson
 from .contact import ContactMutation
+from .responsible_party import ResponsiblePartyMutation
 
 
 class CommonMutation(ObjectType):
@@ -12,3 +10,4 @@ class CommonMutation(ObjectType):
     create_person = CreatePerson.Field()
 
     contact = ContactMutation.Field()
+    responsible_party = ResponsiblePartyMutation.Field()
