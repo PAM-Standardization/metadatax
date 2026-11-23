@@ -1,7 +1,6 @@
 from django.contrib import admin
 from django_extension.admin import ExtendedModelAdmin
 
-from metadatax.equipment.forms.platform import PlatformForm
 from metadatax.equipment.models import Platform
 from metadatax.equipment.serializers.platform import PlatformSerializer
 
@@ -10,11 +9,10 @@ from metadatax.equipment.serializers.platform import PlatformSerializer
 class PlatformAdmin(ExtendedModelAdmin):
     actions = ["export", ]
     serializer = PlatformSerializer
-    form = PlatformForm
     list_display = [
         "name",
         "type",
-        "owner_display",
+        "owner",
         "provider",
         "description",
     ]
@@ -22,7 +20,7 @@ class PlatformAdmin(ExtendedModelAdmin):
         "name",
         "type__name",
         "provider__name",
-        "provider__mail",
+        "owner__name",
     ]
     list_filter = [
         "type",
@@ -30,6 +28,7 @@ class PlatformAdmin(ExtendedModelAdmin):
     autocomplete_fields = [
         "type",
         "provider",
+        "owner",
     ]
     fieldsets = [
         (None, {
@@ -42,9 +41,3 @@ class PlatformAdmin(ExtendedModelAdmin):
             ],
         }),
     ]
-
-    @admin.display(description="Owner")
-    def owner_display(self, platform: Platform):
-        if platform.owner is None:
-            return self.get_empty_value_display()
-        return f"{platform.owner.__class__.__name__}: {platform.owner}"
