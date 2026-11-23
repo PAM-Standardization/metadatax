@@ -17,3 +17,7 @@ class CommonQuery(ObjectType):
     # Institution
     all_institutions = DjangoPaginationConnectionField(InstitutionNode)
     institution_by_id = ByIdField(InstitutionNode)
+
+    # ResponsibleParty
+    all_responsible_parties = DjangoPaginationConnectionField(ResponsiblePartyNode)
+    responsible_party_by_id = ByIdField(ResponsiblePartyNode)
