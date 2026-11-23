@@ -2,14 +2,12 @@ import graphene
 from django.db.models import QuerySet
 from django_extension.schema.types import ExtendedNode
 
-from metadatax.common.schema import PersonNode
 from metadatax.data.models import VisualObservation, Behavior
 from metadatax.ontology.schema import SourceNode, BehaviorNode
 
 
 class VisualObservationNode(ExtendedNode):
     source = graphene.NonNull(SourceNode)
-    observer = PersonNode()
 
     class Meta:
         model = VisualObservation
