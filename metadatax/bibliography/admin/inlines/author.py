@@ -11,5 +11,5 @@ class AuthorInline(admin.TabularInline):
         "person",
     ]
     filter_vertical = [
-        "institutions",
+        "organizations",
     ]
