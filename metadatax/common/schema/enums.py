@@ -37,13 +37,13 @@ class ResponsiblePartyKindEnum(ExtendedEnumType):
     class Meta:
         enum = ResponsibleParty.Kind
 
-    Person = "PERSON"
-    Organization = "ORGANIZATION"
+    Person = "person"
+    Organization = "organization"
 
 
 class TelephoneKindEnum(ExtendedEnumType):
     class Meta:
         enum = Telephone.Kind
 
-    Voice = "VOICE"
-    Facsimile = "FACSIMILE"
+    Voice = "voice"
+    Facsimile = "facsimile"
