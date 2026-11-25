@@ -31,7 +31,7 @@ class ContactInfoSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
     online_resources = OnlineResourceSerializer(many=True)
-    phone_numbers = TelephoneSerializer(many=True)
+    telephones = TelephoneSerializer(many=True)
     addresses = AddressSerializer(many=True)
 
 

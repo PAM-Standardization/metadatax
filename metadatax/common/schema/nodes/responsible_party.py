@@ -31,7 +31,7 @@ class TelephoneNode(ExtendedNode):
 
 class ContactInfoNode(ExtendedNode):
     online_resources = graphene.List(OnlineResourceNode)
-    phone_numbers = graphene.List(TelephoneNode)
+    telephones = graphene.List(TelephoneNode)
     addresses = graphene.List(AddressNode)
 
     class Meta:

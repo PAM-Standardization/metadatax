@@ -67,20 +67,20 @@ class ContactInfoMutation(DjangoModelFormMutation):
 
     class Input:
         online_resources = graphene.List(OnlineResourceMutation.Input)
-        phone_numbers = graphene.List(TelephoneMutation.Input)
+        telephones = graphene.List(TelephoneMutation.Input)
         addresses = graphene.List(AddressMutation.Input)
 
     @classmethod
     @transaction.atomic
     def mutate_and_get_payload(cls, root, info, **input):
         online_resources = input.pop('online_resources')
-        phone_numbers = input.pop('phone_numbers')
+        telephones = input.pop('telephones')
         addresses = input.pop('addresses')
         data: ContactInfoMutation = super().mutate_and_get_payload(root, info, **input)
         for resource in online_resources:
             resource['contact_info'] = data.contact_info.pk
             OnlineResourceMutation.mutate_and_get_payload(root, info, **resource)
-        for telephone in phone_numbers:
+        for telephone in telephones:
             telephone['contact_info'] = data.contact_info.pk
             TelephoneMutation.mutate_and_get_payload(root, info, **telephone)
         for address in addresses:

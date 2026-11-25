@@ -24,6 +24,7 @@ class ResponsibleParty(models.Model):
     class Meta:
         db_table = "mx_common_responsibleparty"
         verbose_name_plural = "responsible parties"
+        ordering = ("name", "id",)
 
     def __str__(self):
         if self.current_parents.count() > 0:
@@ -112,6 +113,12 @@ class ResponsibleParty(models.Model):
             )
             .distinct()
         )
+
+    def get_or_create_contact_info(self) -> 'ContactInfo':
+        if not self.contact_info:
+            self.contact_info = ContactInfo.objects.create()
+            self.save()
+        return self.contact_info
 
 
 class ResponsiblePartyParentRelation(models.Model):
@@ -202,7 +209,7 @@ class Telephone(models.Model):
     contact_info = models.ForeignKey(
         ContactInfo,
         on_delete=models.CASCADE,
-        related_name="phone_numbers"
+        related_name="telephones"
     )
     kind = models.CharField(max_length=9, choices=Kind.choices)
     number = models.CharField(
