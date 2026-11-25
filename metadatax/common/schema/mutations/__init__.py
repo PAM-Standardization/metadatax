@@ -16,3 +16,8 @@ class CommonMutation(ObjectType):
     create_address = CreateAddressMutation.Field()
     update_address = UpdateAddressMutation.Field()
     delete_address = DeleteAddressMutation.Field()
+
+    # ResponsibleParty.ContactInfo.Telephone
+    create_telephone = CreateTelephoneMutation.Field()
+    update_telephone = UpdateTelephoneMutation.Field()
+    delete_telephone = DeleteTelephoneMutation.Field()
