@@ -1,5 +1,7 @@
+from django.db.models import QuerySet
 from django_extension.schema.types import ExtendedNode
 import graphene
+import graphene_django_optimizer
 from graphql import GraphQLResolveInfo
 
 from metadatax.common.models import ResponsibleParty, ResponsiblePartyParentRelation, ContactInfo, OnlineResource, \
@@ -36,6 +38,18 @@ class ContactInfoNode(ExtendedNode):
 
     class Meta:
         model = ContactInfo
+
+    @graphene_django_optimizer.resolver_hints()
+    def resolve_online_resources(self: ContactInfo, info) -> QuerySet[OnlineResource]:
+        return self.online_resources.all()
+
+    @graphene_django_optimizer.resolver_hints()
+    def resolve_telephones(self: ContactInfo, info) -> QuerySet[Telephone]:
+        return self.telephones.all()
+
+    @graphene_django_optimizer.resolver_hints()
+    def resolve_addresses(self: ContactInfo, info) -> QuerySet[Address]:
+        return self.addresses.all()
 
 
 class ResponsiblePartyNode(ExtendedNode):
