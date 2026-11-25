@@ -21,3 +21,8 @@ class CommonMutation(ObjectType):
     create_telephone = CreateTelephoneMutation.Field()
     update_telephone = UpdateTelephoneMutation.Field()
     delete_telephone = DeleteTelephoneMutation.Field()
+
+    # ResponsibleParty.ContactInfo.OnlineResource
+    create_online_resource = CreateOnlineResourceMutation.Field()
+    update_online_resource = UpdateOnlineResourceMutation.Field()
+    delete_online_resource = DeleteOnlineResourceMutation.Field()
