@@ -57,7 +57,8 @@ class ResponsiblePartyNode(ExtendedNode):
         model = ResponsibleParty
         fields = "__all__"
         filter_fields = {
-            "kind": ('exact',)
+            "kind": ('exact',),
+            "name": ('icontains',)
         }
 
     kind = graphene.NonNull(ResponsiblePartyKindEnum)

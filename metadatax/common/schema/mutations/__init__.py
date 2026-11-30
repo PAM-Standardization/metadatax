@@ -4,13 +4,28 @@ from .address import CreateAddressMutation, UpdateAddressMutation, DeleteAddress
 from .telephone import CreateTelephoneMutation, UpdateTelephoneMutation, DeleteTelephoneMutation
 from .online_resource import CreateOnlineResourceMutation, UpdateOnlineResourceMutation, DeleteOnlineResourceMutation
 from .contact import ContactMutation
-from .responsible_party import CreateResponsiblePartyMutation
+from .contact_info import ContactInfoMutation
+from .responsible_party import CreateResponsiblePartyMutation, UpdateResponsiblePartyMutation, \
+    DeleteResponsiblePartyMutation
+from .responsible_party_parent import CreateResponsiblePartyParentMutation, UpdateResponsiblePartyParentMutation, \
+    DeleteResponsiblePartyParentMutation
 
 
 class CommonMutation(ObjectType):
-    create_responsible_party = CreateResponsiblePartyMutation.Field()
-
     contact = ContactMutation.Field()
+
+    # ResponsibleParty
+    create_responsible_party = CreateResponsiblePartyMutation.Field()
+    update_responsible_party = UpdateResponsiblePartyMutation.Field()
+    delete_responsible_party = DeleteResponsiblePartyMutation.Field()
+
+    # ResponsibleParty.parents
+    add_responsible_party_parent = CreateResponsiblePartyParentMutation.Field()
+    update_responsible_party_parent = UpdateResponsiblePartyParentMutation.Field()
+    delete_responsible_party_parent = DeleteResponsiblePartyParentMutation.Field()
+
+    # ResponsibleParty.ContactInfo
+    update_responsible_party_contact_info = ContactInfoMutation.Field()
 
     # ResponsibleParty.ContactInfo.Address
     create_address = CreateAddressMutation.Field()

@@ -1,131 +1,71 @@
 from django import forms
 from django.db import transaction
+from django_extension.schema.mutations import ModelDeleteMutation
 import graphene
 from graphene_django.forms.mutation import DjangoModelFormMutation
 
-from metadatax.common.models import ResponsibleParty, ContactInfo, ResponsiblePartyParentRelation, OnlineResource, \
-    Address, Telephone
-from ..enums import ResponsiblePartyKindEnum, TelephoneKindEnum
+from metadatax.common.models import ResponsibleParty
+from ..enums import ResponsiblePartyKindEnum
+from .responsible_party_parent import CreateResponsiblePartyParentMutation, ResponsiblePartyParentForm
 
-__all__ = (
-    "CreateResponsiblePartyMutation",
-)
+__all__ = [
+    'CreateResponsiblePartyMutation',
+    'UpdateResponsiblePartyMutation',
+    'DeleteResponsiblePartyMutation',
+]
 
 
-class AddressForm(forms.ModelForm):
+class ResponsiblePartyCreateParentMutation(CreateResponsiblePartyParentMutation, DjangoModelFormMutation):
     class Meta:
-        model = Address
-        exclude = ('contact_info',)
-
-
-class AddressMutation(DjangoModelFormMutation):
-    class Meta:
-        form_class = AddressForm
-        exclude_fields = ('electronic_mail_address',)
+        form_class = ResponsiblePartyParentForm
+        exclude_fields = ('child', 'id', 'responsible_party',)
 
     class Input:
-        electronic_mail_address = graphene.List(graphene.String)
-
-
-class TelephoneForm(forms.ModelForm):
-    class Meta:
-        model = Telephone
-        exclude = ('contact_info',)
-
-
-class TelephoneMutation(DjangoModelFormMutation):
-    class Meta:
-        form_class = TelephoneForm
-        exclude_fields = ('kind',)
-
-    class Input:
-        kind = TelephoneKindEnum(required=True)
-
-
-class OnlineResourceForm(forms.ModelForm):
-    class Meta:
-        model = OnlineResource
-        exclude = ('contact_info',)
-
-
-class OnlineResourceMutation(DjangoModelFormMutation):
-    class Meta:
-        form_class = OnlineResourceForm
-        exclude_fields = ('kind',)
-
-
-class ContactInfoForm(forms.ModelForm):
-    class Meta:
-        model = ContactInfo
-        fields = "__all__"
-
-
-#         TODO: all relative fields
-class ContactInfoMutation(DjangoModelFormMutation):
-    class Meta:
-        form_class = ContactInfoForm
-
-    class Input:
-        online_resources = graphene.List(OnlineResourceMutation.Input)
-        telephones = graphene.List(TelephoneMutation.Input)
-        addresses = graphene.List(AddressMutation.Input)
-
-    @classmethod
-    @transaction.atomic
-    def mutate_and_get_payload(cls, root, info, **input):
-        online_resources = input.pop('online_resources')
-        telephones = input.pop('telephones')
-        addresses = input.pop('addresses')
-        data: ContactInfoMutation = super().mutate_and_get_payload(root, info, **input)
-        for resource in online_resources:
-            resource['contact_info'] = data.contact_info.pk
-            OnlineResourceMutation.mutate_and_get_payload(root, info, **resource)
-        for telephone in telephones:
-            telephone['contact_info'] = data.contact_info.pk
-            TelephoneMutation.mutate_and_get_payload(root, info, **telephone)
-        for address in addresses:
-            address['contact_info'] = data.contact_info.pk
-            AddressMutation.mutate_and_get_payload(root, info, **address)
-        data.contact_info.refresh_from_db()
-        return data
-
-
-class ResponsiblePartyParentRelationForm(forms.ModelForm):
-    class Meta:
-        model = ResponsiblePartyParentRelation
-        exclude = ('child',)
-
-
-class ResponsiblePartyParentRelationMutation(DjangoModelFormMutation):
-    class Meta:
-        form_class = ResponsiblePartyParentRelationForm
-        fields = "__all__"
+        pass
 
 
 class ResponsiblePartyForm(forms.ModelForm):
     class Meta:
         model = ResponsibleParty
-        fields = "__all__"
+        exclude = ('contact_info',)
 
 
 class CreateResponsiblePartyMutation(DjangoModelFormMutation):
     class Meta:
         form_class = ResponsiblePartyForm
-        exclude_fields = ('contact_info', 'parents', 'kind')
+        exclude_fields = ('parents', 'kind', 'id',)
 
     class Input:
         kind = ResponsiblePartyKindEnum(required=True)
-        contact_info = ContactInfoMutation.Input()
-        parents = graphene.List(ResponsiblePartyParentRelationMutation.Input)
+        parents = graphene.List(ResponsiblePartyCreateParentMutation.Input)
 
     @classmethod
     @transaction.atomic
     def mutate_and_get_payload(cls, root, info, **input):
-        input['contact_info'] = ContactInfoMutation.mutate_and_get_payload(root, info, **input['contact_info'])
         parents = input.pop('parents')
+        input['kind'] = input.get('kind').value
         data: CreateResponsiblePartyMutation = super().mutate_and_get_payload(root, info, **input)
         for parent in parents:
-            parent['child'] = data.responsible_party.pk
-            ResponsiblePartyParentRelationMutation.mutate_and_get_payload(root, info, **parent)
-        data.responsible_party.refresh_from_db()
+            parent['responsible_party'] = data.responsibleParty.pk
+            ResponsiblePartyCreateParentMutation.mutate_and_get_payload(root, info, **parent)
+        data.responsibleParty.refresh_from_db()
         return data
+
+
+class UpdateResponsiblePartyMutation(DjangoModelFormMutation):
+    class Meta:
+        form_class = ResponsiblePartyForm
+        exclude_fields = ('parents', 'kind',)
+
+    class Input:
+        kind = ResponsiblePartyKindEnum(required=True)
+
+    @classmethod
+    def mutate_and_get_payload(cls, root, info, **input):
+        input['kind'] = input.get('kind').value
+        return super().mutate_and_get_payload(root, info, **input)
+
+
+class DeleteResponsiblePartyMutation(ModelDeleteMutation):
+    class Meta:
+        model_class = ResponsibleParty
