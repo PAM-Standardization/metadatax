@@ -4,6 +4,7 @@ from typing import Optional
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.db.models import QuerySet, Q
+from django_extension.models import ExtendedQuerySet
 
 
 class ResponsibleParty(models.Model):
@@ -94,25 +95,11 @@ class ResponsibleParty(models.Model):
 
     @property
     def current_parents(self) -> QuerySet["ResponsiblePartyParentRelation"]:
-        return (
-            self.parent_relations
-            .filter(
-                (Q(from_date__lte=datetime.date.today()) | Q(from_date__isnull=True))
-                & (Q(to_date__gte=datetime.date.today()) | Q(to_date__isnull=True))
-            )
-            .distinct()
-        )
+        return self.parent_relations.current().distinct()
 
     @property
     def current_children(self) -> QuerySet["ResponsiblePartyParentRelation"]:
-        return (
-            self.children_relations
-            .filter(
-                (Q(from_date__lte=datetime.date.today()) | Q(from_date__isnull=True))
-                & (Q(to_date__gte=datetime.date.today()) | Q(to_date__isnull=True))
-            )
-            .distinct()
-        )
+        return self.children_relations.current().distinct()
 
     def get_or_create_contact_info(self) -> 'ContactInfo':
         if not self.contact_info:
@@ -121,7 +108,17 @@ class ResponsibleParty(models.Model):
         return self.contact_info
 
 
+class ResponsiblePartyParentRelationQuerySet(ExtendedQuerySet):
+    def current(self):
+        return self.filter(
+            (Q(from_date__lte=datetime.date.today()) | Q(from_date__isnull=True))
+            & (Q(to_date__gte=datetime.date.today()) | Q(to_date__isnull=True))
+        )
+
+
 class ResponsiblePartyParentRelation(models.Model):
+    objects = models.Manager.from_queryset(ResponsiblePartyParentRelationQuerySet)()
+
     class Meta:
         db_table = "mx_common_responsiblepartyparentrelation"
 

@@ -1,5 +1,8 @@
-from django.db.models import QuerySet
+from django.db.models import QuerySet, Exists
+from django.db.models.expressions import OuterRef
+from django_extension.filters import IDFilter
 from django_extension.schema.types import ExtendedNode
+from django_filters import FilterSet, CharFilter
 import graphene
 import graphene_django_optimizer
 from graphql import GraphQLResolveInfo
@@ -52,14 +55,47 @@ class ContactInfoNode(ExtendedNode):
         return self.addresses.all()
 
 
+class ResponsiblePartyFilterSet(FilterSet):
+    current_parent_relations__parent__name = CharFilter(
+        method="current_parent_name_search",
+    )
+    current_parent_relations__parent_id = IDFilter(
+        method="current_parent_id_search",
+    )
+
+    class Meta:
+        model = ResponsibleParty
+        fields = {
+            "kind": ('exact',),
+            "name": ('icontains',),
+        }
+
+    def current_parent_name_search(self, queryset: QuerySet[ResponsibleParty], _, value) -> QuerySet[ResponsibleParty]:
+        return queryset.filter(
+            Exists(
+                ResponsiblePartyParentRelation.objects.filter(
+                    child_id=OuterRef('pk'),
+                    parent__name__icontains=value
+                ).current().distinct()
+            )
+        )
+
+    def current_parent_id_search(self, queryset: QuerySet[ResponsibleParty], _, value) -> QuerySet[ResponsibleParty]:
+        return queryset.filter(
+            Exists(
+                ResponsiblePartyParentRelation.objects.filter(
+                    child_id=OuterRef('pk'),
+                    parent_id=value
+                ).current().distinct()
+            )
+        )
+
+
 class ResponsiblePartyNode(ExtendedNode):
     class Meta:
         model = ResponsibleParty
         fields = "__all__"
-        filter_fields = {
-            "kind": ('exact',),
-            "name": ('icontains',)
-        }
+        filterset_class = ResponsiblePartyFilterSet
 
     kind = graphene.NonNull(ResponsiblePartyKindEnum)
 
