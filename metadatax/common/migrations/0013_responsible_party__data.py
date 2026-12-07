@@ -1,111 +1,111 @@
-from typing import Any
-
+from django.contrib.contenttypes.models import ContentType
 from django.db import migrations
-
-
-# noinspection pep8-naming,unused-parameter
-def clean_external_ids(apps, schema_editor):
-    ResponsibleParty = apps.get_model("common", "ResponsibleParty")
-    ResponsibleParty.objects.update(external_id=None)
 
 
 # noinspection pep8-naming,unused-parameter
 def migrate_common(apps, schema_editor):
     Person = apps.get_model("common", "Person")
-    Team = apps.get_model("common", "Team")
     Institution = apps.get_model("common", "Institution")
-    ResponsibleParty = apps.get_model("common", "ResponsibleParty")
-    ContactInfo = apps.get_model("common", "ContactInfo")
+    Organisation = apps.get_model("common", "Organisation")
+    Contact = apps.get_model("common", "Contact")
     OnlineResource = apps.get_model("common", "OnlineResource")
     Address = apps.get_model("common", "Address")
-    ResponsiblePartyParentRelation = apps.get_model("common", "ResponsiblePartyParentRelation")
+    Individual = apps.get_model("common", "Individual")
+    IndividualOrganisationRelation = apps.get_model("common", "IndividualOrganisationRelation")
     ContactRelation = apps.get_model("common", "ContactRelation")
+    Responsibility = apps.get_model("common", "Responsibility")
 
     # Institution
     for institution in Institution.objects.all():
-        party = ResponsibleParty.objects.create(
-            kind="organization",
+        party = Organisation.objects.create(
             name=institution.name,
-            external_id=f"I-{institution.id}",
+            institution=institution,
         )
         if institution.city or institution.country or institution.mail or institution.website:
-            party.contact_info = ContactInfo.objects.create()
-            party.save()
+            contact_info = Contact.objects.create()
             if institution.website:
                 OnlineResource.objects.create(
-                    contact_info=party.contact_info,
                     linkage=institution.website,
+                    contact=contact_info
                 )
             if institution.city or institution.country or institution.mail:
                 address = Address.objects.create(
-                    contact_info=party.contact_info,
                     city=institution.city,
                     country=institution.country,
+                    contact=contact_info
                 )
                 if institution.mail:
                     address.electronic_mail_address = [institution.mail]
                     address.save()
-
-    # Team
-    for team in Team.objects.all():
-        party = ResponsibleParty.objects.create(
-            kind="organization",
-            name=team.name,
-            external_id=f"T-{team.id}",
-        )
-        ResponsiblePartyParentRelation.objects.create(
-            parent=ResponsibleParty.objects.get(external_id=f"I-{team.institution_id}"),
-            child=party,
-        )
-        if team.mail or team.website:
-            party.contact_info = ContactInfo.objects.create()
-            party.save()
-            if team.website:
-                OnlineResource.objects.create(
-                    contact_info=party.contact_info,
-                    linkage=team.website,
-                )
-            if team.mail:
-                Address.objects.create(
-                    contact_info=party.contact_info,
-                    electronic_mail_address=[team.mail]
-                )
+            party.contact_info.add(contact_info)
 
     # Person
     for person in Person.objects.all():
-        party = ResponsibleParty.objects.create(
-            kind="person",
-            name=f"{person.first_name} {person.last_name}",
-            external_id=f"P-{person.id}",
+        party = Individual.objects.create(
+            firstname=person.first_name,
+            lastname=person.last_name,
+            person=person
         )
         if person.mail or person.website:
-            party.contact_info = ContactInfo.objects.create()
-            party.save()
+            contact_info = Contact.objects.create()
+            party.contact_info.add(contact_info)
             if person.website:
                 OnlineResource.objects.create(
-                    contact_info=party.contact_info,
                     linkage=person.website,
+                    contact=contact_info
                 )
             if person.mail:
                 Address.objects.create(
-                    contact_info=party.contact_info,
-                    electronic_mail_address=[person.mail]
+                    electronic_mail_address=[person.mail],
+                    contact=contact_info
                 )
 
         for rel in person.institution_relations.all():
-            ResponsiblePartyParentRelation.objects.create(
-                parent=ResponsibleParty.objects.get(external_id=f"T-{rel.team_id}") if rel.team_id
-                else ResponsibleParty.objects.get(external_id=f"I-{rel.institution_id}"),
-                child=party,
+            IndividualOrganisationRelation.objects.create(
+                individual=party,
+                organisation=Organisation.objects.get(institution_id=rel.institution_id),
                 from_date=rel.from_date,
                 to_date=rel.to_date,
+                team_name=rel.team.name if rel.team else None
             )
 
     # ContactRelation
     for rel in ContactRelation.objects.all():
-        t = str(rel.old_contact_type.model)[0].upper()
-        rel.contact = ResponsibleParty.objects.filter(external_id=f"{t}-{rel.old_contact_id}").first()
-        rel.save()
+        def get_new_role(old_role: str) -> str:
+            if old_role == "MC" or old_role == "CP":  # Main Contact or Contact Point
+                return 'PC'  # Point of contact
+            if old_role == "F":  # Funder
+                return "Funder"
+            if old_role == "PO":  # Project Owner
+                return "Owner"
+            if old_role == "PM":  # Project Manager
+                return "PI"  # Principal Investigator
+            if old_role == "DS":  # Dataset Supplier
+                return "RP"  # Resource provider
+            if old_role == "DP":  # Dataset Producer
+                return 'Origin'  # Originator
+            if old_role == "PD":  # Production Database
+                return 'Custodian'
+            return old_role
+
+        if rel.contact_type.model == 'institution':
+            Responsibility.objects.get_or_create(
+                role=get_new_role(rel.role),
+                organisation=Institution.objects.get(pk=rel.contact_id).organisations.first(),
+                contact_relation=rel,
+            )
+        if rel.contact_type.model == 'team':
+            Responsibility.objects.get_or_create(
+                role=get_new_role(rel.role),
+                organisation=Team.objects.get(pk=rel.contact_id).institution.organisations.first(),
+                contact_relation=rel,
+            )
+        if rel.contact_type.model == 'person':
+            Responsibility.objects.get_or_create(
+                role=get_new_role(rel.role),
+                individual=Person.objects.get(pk=rel.contact_id).individuals.first(),
+                contact_relation=rel,
+            )
 
 
 # noinspection pep8-naming,unused-parameter
@@ -113,166 +113,185 @@ def reverse_migrate_common(apps, schema_editor):
     Person = apps.get_model("common", "Person")
     Team = apps.get_model("common", "Team")
     Institution = apps.get_model("common", "Institution")
-    ResponsibleParty = apps.get_model("common", "ResponsibleParty")
-    PersonInstitutionRelation = apps.get_model("common", "PersonInstitutionRelation")
+    Organisation = apps.get_model("common", "Organisation")
+    Individual = apps.get_model("common", "Individual")
+    IndividualOrganisationRelation = apps.get_model("common", "IndividualOrganisationRelation")
     ContactRelation = apps.get_model("common", "ContactRelation")
-    ContentType = apps.get_model("contenttype", "ContentType")
+    PersonInstitutionRelation = apps.get_model("common", "PersonInstitutionRelation")
 
-    institution_parties = ResponsibleParty.objects.filter(
-        kind="organization",
-        parents__isnull=True,
-    )
-    team_parties = ResponsibleParty.objects.filter(
-        kind="organization",
-        parents__isnull=False,
-    )
-    person_parties = ResponsibleParty.objects.filter(
-        kind="person",
-    )
-
-    def get_team_institution(team_party):
-        p = team_party.parents.first()
-        while p.parents.exists():
-            p = p.parents.first()
-        return p
-
-    for party in institution_parties:
+    for organisation in Organisation.objects.all():
         address = None
         online_resource = None
-        if party.contact_info and party.contact_info.addresses.exists():
-            address = party.contact_info.addresses.first()
-        if party.contact_info and party.contact_info.online_resources.exists():
-            online_resource = party.contact_info.online_resources.first()
+
+        contact = organisation.contact_info.first()
+        if contact:
+            address = contact.address.first()
+            online_resource = contact.online_resource.first()
+
         institution = Institution.objects.create(
-            name=party.name,
+            name=organisation.name,
             city=address.city if address else None,
             country=address.country if address else None,
             mail=address.electronic_mail_address if address else None,
             website=online_resource.linkage if online_resource else None,
         )
-        party.external_id = f"I-{institution.id}"
-        party.save()
+        organisation.institution = institution
+        organisation.save()
 
-    for party in team_parties:
+    for individual in Individual.objects.all():
         address = None
         online_resource = None
-        if party.contact_info and party.contact_info.addresses.exists():
-            address = party.contact_info.addresses.first()
-        if party.contact_info and party.contact_info.online_resources.exists():
-            online_resource = party.contact_info.online_resources.first()
-        parent = get_team_institution(party)
-        team = Team.objects.create(
-            name=party.name,
-            mail=address.electronic_mail_address if address else None,
-            website=online_resource.linkage if online_resource else None,
-            institution=Institution.objects.get(pk=parent.external_id.split('-')[1])
-        )
-        party.external_id = f"T-{team.id}"
-        party.save()
 
-    for party in person_parties:
-        address = None
-        online_resource = None
-        if party.contact_info and party.contact_info.addresses.exists():
-            address = party.contact_info.addresses.first()
-        if party.contact_info and party.contact_info.online_resources.exists():
-            online_resource = party.contact_info.online_resources.first()
+        contact = individual.contact_info.first()
+        if contact:
+            address = contact.address.first()
+            online_resource = contact.online_resource.first()
+
         person = Person.objects.create(
-            first_name=party.name.split()[0],
-            last_name=party.name.split()[1] if len(party.name.split()) > 1 else "",
+            first_name=individual.firstname,
+            last_name=individual.lastname,
             mail=address.electronic_mail_address if address else None,
             website=online_resource.linkage if online_resource else None,
         )
-        party.external_id = f"P-{person.id}"
-        party.save()
-        parent = party.parents.first()
+        individual.person = person
+        individual.save()
+
+    relation: IndividualOrganisationRelation
+    for relation in IndividualOrganisationRelation.objects.all():
         PersonInstitutionRelation.objects.create(
-            person=person,
-            institution=get_team_institution(parent) if parent.parents.exists()
-            else Institution.objects.get(pk=parent.external_id.split('-')[1]),
-            team=parent if parent.parents.exists() else None,
-            from_date=party.parent_relations.get(parent=parent).from_date,
-            to_date=party.parent_relations.get(parent=parent).to_date,
+            person=relation.individual.person,
+            institution=relation.organisation.institution,
+            team=Team.objects.get_or_create(
+                name=relation.team_name,
+                institution=relation.organisation.institution
+            ) if relation.team_name else None,
+            from_date=relation.from_date,
+            to_date=relation.to_date,
         )
 
     # ContactRelation
-    contact_ct = ContentType.objects.filter(app_label="common", model__in=["person", "team", "institution"])
     for rel in ContactRelation.objects.all():
-        rel.old_contact_type = contact_ct.get(model__startswith=rel.contact.external_id.split('-')[0])
-        rel.old_contact_id = rel.contact.external_id.split('-')[1]
+        rel.contact_type = ContentType.objects.get_for_model(rel.responsibilities.first().party.__class__)
+        rel.contact_id = rel.responsibilities.first().party.id
 
 
 # noinspection pep8-naming,unused-parameter
 def migrate_bibliography(apps, schema_editor):
-    ResponsibleParty = apps.get_model("common", "ResponsibleParty")
+    Individual = apps.get_model("common", "Individual")
+    Organisation = apps.get_model("common", "Organisation")
     Author = apps.get_model("bibliography", "Author")
 
     # Author
     for author in Author.objects.all():
-        author.person = ResponsibleParty.objects.get(external_id=f"P-{author.old_person_id}")
-        for institution in author.old_institutions.all():
-            author.organizations.add(ResponsibleParty.objects.get(external_id=f"I-{institution.id}"))
+        author.individual = Individual.objects.get(person_id=author.person_id)
+        for institution in author.institutions.all():
+            author.organisations.add(Organisation.objects.get(institution_id=institution.id))
         author.save()
 
 
 # noinspection pep8-naming,unused-parameter
 def reverse_migrate_bibliography(apps, schema_editor):
-    Person = apps.get_model("common", "Person")
-    Institution = apps.get_model("common", "Institution")
     Author = apps.get_model("bibliography", "Author")
 
     # Author
     for author in Author.objects.all():
-        author.old_person = Person.objects.get(pk=author.person.external_id.split('-')[1])
-        organization: Any
-        for organization in author.organizations.all():
-            author.old_institutions.add(Institution.objects.get(organization.external_id.split('-')[1]))
+        author.person = author.individual.person
+        for organisation in author.organisations.all():
+            author.institutions.add(organisation.institution)
         author.save()
 
 
 # noinspection pep8-naming,unused-parameter
 def migrate_equipment(apps, schema_editor):
-    ResponsibleParty = apps.get_model("common", "ResponsibleParty")
     EquipmentModel = apps.get_model("equipment", "EquipmentModel")
     Maintenance = apps.get_model("equipment", "Maintenance")
     Platform = apps.get_model("equipment", "Platform")
     Equipment = apps.get_model("equipment", "Equipment")
+    Responsibility = apps.get_model("common", "Responsibility")
+    Institution = apps.get_model("common", "Institution")
+    Team = apps.get_model("common", "Team")
+    Person = apps.get_model("common", "Person")
 
     # EquipmentModel
     for e_model in EquipmentModel.objects.all():
-        e_model.provider = ResponsibleParty.objects.get(external_id=f"I-{e_model.old_provider.id}")
+        e_model.distributor = Responsibility.objects.get_or_create(
+            role="Distrib",
+            organisation=e_model.provider.organisations.first()
+        )[0]
         e_model.save()
 
     # Maintenance
     for maintenance in Maintenance.objects.all():
-        if maintenance.old_maintainer:
-            maintenance.maintainer = ResponsibleParty.objects.get(external_id=f"P-{maintenance.old_maintainer.id}")
-        elif maintenance.old_maintainer_institution:
-            maintenance.maintainer = ResponsibleParty.objects.get(
-                external_id=f"I-{maintenance.old_maintainer_institution.id}")
-        maintenance.save()
+        if maintenance.maintainer:
+            maintenance.responsible_parties.add(
+                Responsibility.objects.get_or_create(
+                    role="Custodian",
+                    individual=maintenance.maintainer.individuals.first()
+                )[0]
+            )
+        if maintenance.maintainer_institution:
+            maintenance.responsible_parties.add(
+                Responsibility.objects.get_or_create(
+                    role="Custodian",
+                    organisation=maintenance.maintainer_institution.organisations.first()
+                )[0]
+            )
 
     # Platform
     for platform in Platform.objects.all():
-        if platform.old_provider_id:
-            platform.provider = ResponsibleParty.objects.filter(external_id=f"I-{platform.old_provider_id}").first()
-        if platform.old_owner_id:
-            t = str(platform.old_owner_type.model)[0].upper()
-            platform.owner = ResponsibleParty.objects.filter(external_id=f"{t}-{platform.old_owner_id}").first()
-        platform.save()
+        if platform.provider:
+            platform.responsible_parties.add(
+                Responsibility.objects.get_or_create(
+                    role="Distrib",
+                    organisation=platform.provider.organisations.first()
+                )[0]
+            )
+        if platform.owner_id:
+            if platform.owner_type.model == 'institution':
+                platform.responsible_parties.add(
+                    Responsibility.objects.get_or_create(
+                        role="Owner",
+                        organisation=Institution.objects.get(pk=platform.owner_id).organisations.first()
+                    )[0]
+                )
+            if platform.owner_type.model == 'team':
+                platform.responsible_parties.add(
+                    Responsibility.objects.get_or_create(
+                        role="Owner",
+                        organisation=platform.owner.institution.organisations.first()
+                    )[0]
+                )
+            if platform.owner_type.model == 'person':
+                platform.responsible_parties.add(
+                    Responsibility.objects.get_or_create(
+                        role="Owner",
+                        individual=platform.owner.individuals.first()
+                    )[0]
+                )
 
     # Equipment
     for equipment in Equipment.objects.all():
         if equipment.old_owner_id:
-            t = str(equipment.old_owner_type.model)[0].upper()
-            equipment.owner = ResponsibleParty.objects.filter(external_id=f"{t}-{equipment.old_owner_id}").first()
+            if equipment.old_owner_type.model == 'institution':
+                equipment.owner = Responsibility.objects.get_or_create(
+                    role="Owner",
+                    organisation=Institution.objects.get(pk=equipment.old_owner_id).organisations.first()
+                )[0]
+            if equipment.old_owner_type.model == 'team':
+                equipment.owner = Responsibility.objects.get_or_create(
+                    role="Owner",
+                    organisation=Team.objects.get(pk=equipment.old_owner_id).institution.organisations.first()
+                )[0]
+            if equipment.old_owner_type.model == 'person':
+                equipment.owner = Responsibility.objects.get_or_create(
+                    role="Owner",
+                    individual=Person.objects.get(pk=equipment.old_owner_id).individuals.first()
+                )[0]
         equipment.save()
 
 
 # noinspection pep8-naming,unused-parameter
 def reverse_migrate_equipment(apps, schema_editor):
-    Person = apps.get_model("common", "Person")
-    Institution = apps.get_model("common", "Institution")
     Maintenance = apps.get_model("equipment", "Maintenance")
     EquipmentModel = apps.get_model("equipment", "EquipmentModel")
     Platform = apps.get_model("equipment", "Platform")
@@ -281,35 +300,33 @@ def reverse_migrate_equipment(apps, schema_editor):
 
     # EquipmentModel
     for e_model in EquipmentModel.objects.all():
-        e_model.old_provider = Institution.objects.get(pk=e_model.provider.external_id.split('-')[1])
+        e_model.provider = e_model.distributor.organisation.institution
         e_model.save()
 
     # Maintenance
     for maintenance in Maintenance.objects.all():
-        if maintenance.maintainer:
-            t, pk = maintenance.maintainer.external_id.split('-')
-            if t == 'I':
-                maintenance.old_maintainer_institution = Institution.objects.get(pk=pk)
-            elif t == 'P':
-                maintenance.old_maintainer = Person.objects.get(pk=pk)
+        for responsible in maintenance.responsible_parties.all():
+            if responsible.role == "Custodian":
+                if responsible.individual:
+                    maintenance.old_maintainer = responsible.individual.person
+                if responsible.organisation:
+                    maintenance.old_maintainer = responsible.organisation.institution
             maintenance.save()
-
-    contact_ct = ContentType.objects.filter(app_label="common", model__in=["person", "team", "institution"])
 
     # Platform
     for platform in Platform.objects.all():
-        if platform.provider:
-            platform.old_provider = Institution.objects.get(pk=platform.provider.external_id.split('-')[1])
-        if platform.owner:
-            platform.old_owner_type = contact_ct.get(model__startswith=platform.owner.external_id.split('-')[0])
-            platform.old_owner_id = platform.owner.external_id.split('-')[1]
+        for responsible in maintenance.responsible_parties.all():
+            if responsible.role == "Distrib" and responsible.organisation:
+                platform.provider = responsible.organisation.institution
+            if responsible.role == "Owner":
+                platform.owner_type = ContentType.objects.get_for_model(responsible.party.__class__)
+                platform.owner_id = responsible.party.id
         platform.save()
 
     # Equipment
     for equipment in Equipment.objects.all():
-        if equipment.owner:
-            equipment.old_owner_type = contact_ct.get(model__startswith=equipment.owner.external_id.split('-')[0])
-            equipment.old_owner_id = equipment.owner.external_id.split('-')[1]
+        platform.owner_type = ContentType.objects.get_for_model(equipment.owner.party.__class__)
+        platform.owner_id = equipment.owner.party.id
         equipment.save()
 
 
@@ -321,7 +338,6 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RunPython(migrations.RunPython.noop, clean_external_ids),
         migrations.RunPython(migrate_common, migrations.RunPython.noop),
 
         migrations.RunPython(migrate_bibliography, reverse_migrate_bibliography),

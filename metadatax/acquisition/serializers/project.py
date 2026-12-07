@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from metadatax.acquisition.models import Project, Financing
 from metadatax.common.models import Accessibility
-from metadatax.common.serializers import ContactRoleSerializer
+from metadatax.common.serializers import ResponsibilitySerializer
 from .campaign import CampaignSerializer
 from .deployment import DeploymentExportSerializer
 from .project_type import ProjectTypeSerializer
@@ -13,7 +13,7 @@ from .site import SiteSerializer
 class ProjectSerializer(serializers.ModelSerializer):
     accessibility = EnumField(enum=Accessibility)
     financing = EnumField(enum=Financing)
-    contacts = ContactRoleSerializer(many=True)
+    responsible_parties = ResponsibilitySerializer(many=True)
     project_type = ProjectTypeSerializer()
 
     class Meta:

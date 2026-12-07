@@ -1,8 +1,8 @@
 from django.db import models
 
 from metadatax.utils import custom_fields
+from metadatax.common.models import Responsibility
 from .equipment_model import EquipmentModel
-from metadatax.common.models import ResponsibleParty
 
 
 class Equipment(models.Model):
@@ -23,7 +23,9 @@ class Equipment(models.Model):
     )
 
     owner = models.ForeignKey(
-        ResponsibleParty, on_delete=models.PROTECT, related_name="owned_equipments"
+        to="common.Responsibility",
+        on_delete=models.PROTECT,
+        limit_choices_to={"role": Responsibility.Role.OWNER},
     )
 
     purchase_date = custom_fields.DateField(

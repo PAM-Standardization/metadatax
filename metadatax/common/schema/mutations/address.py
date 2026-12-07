@@ -3,7 +3,13 @@ from django_extension.schema.mutations import ModelDeleteMutation
 import graphene
 from graphene_django.forms.mutation import DjangoModelFormMutation
 
-from metadatax.common.models import Address, ResponsibleParty
+from metadatax.common.models import Address
+
+__all__ = [
+    'CreateAddressMutation',
+    'UpdateAddressMutation',
+    'DeleteAddressMutation',
+]
 
 
 class CreateAddressForm(forms.ModelForm):
@@ -15,19 +21,11 @@ class CreateAddressForm(forms.ModelForm):
 class CreateAddressMutation(DjangoModelFormMutation):
     class Meta:
         form_class = CreateAddressForm
-        exclude_fields = ('contact_info', 'electronic_mail_address', 'id',)
+        exclude_fields = ('delivery_point', 'electronic_mail_address', 'id',)
 
     class Input:
+        delivery_point = graphene.List(graphene.String)
         electronic_mail_address = graphene.List(graphene.String)
-        responsible_party = graphene.ID(required=True)
-
-    @classmethod
-    def mutate_and_get_payload(cls, root, info, **kwargs):
-        kwargs['contact_info'] = ResponsibleParty.objects.get(
-            pk=kwargs.get('responsible_party')
-        ).get_or_create_contact_info()
-
-        return super().mutate_and_get_payload(root, info, **kwargs)
 
 
 class UpdateAddressForm(forms.ModelForm):
@@ -39,9 +37,10 @@ class UpdateAddressForm(forms.ModelForm):
 class UpdateAddressMutation(DjangoModelFormMutation):
     class Meta:
         form_class = UpdateAddressForm
-        exclude_fields = ('electronic_mail_address',)
+        exclude_fields = ('delivery_point', 'electronic_mail_address',)
 
     class Input:
+        delivery_point = graphene.List(graphene.String)
         electronic_mail_address = graphene.List(graphene.String)
 
 

@@ -1,27 +1,37 @@
 from django_extension.schema.types import ExtendedEnumType
 
-from metadatax.common.models import Role, Accessibility, ResponsibleParty, Telephone
+from metadatax.common.models import Accessibility, Responsibility, Telephone
 
 __all__ = [
     'AccessibilityEnum',
     'RoleEnum',
-    'ResponsiblePartyKindEnum',
-    'TelephoneKindEnum',
+    'NumberTypeEnum',
 ]
 
 
 class RoleEnum(ExtendedEnumType):
     class Meta:
-        enum = Role
+        enum = Responsibility.Role
 
-    MainContact = 'MC'
-    Funder = 'F'
-    ProjectOwner = 'PO'
-    ProjectManager = 'PM'
-    DatasetSupplier = 'DS'
-    DatasetProducer = 'DP'
-    ProductionDatabase = 'PD'
-    ContactPoint = 'CP'
+    ResourceProvider = "RP"
+    Custodian = "Custodian"
+    Owner = "Owner"
+    User = "User"
+    Distributor = "Distrib"
+    Originator = "Origin"
+    PointOfContact = "PC"
+    PrincipalInvestigator = "PI"
+    Processor = "Process"
+    Author = "Author"
+    Sponsor = "Sponsor"
+    CoAuthor = "CA"
+    Collaborator = "Collab"
+    Editor = "Edit"
+    Mediator = "Med"
+    RightsHolder = "RH"
+    Contributor = "Contrib"
+    Funder = "Funder"
+    Stakeholder = "SH"
 
 
 class AccessibilityEnum(ExtendedEnumType):
@@ -33,17 +43,10 @@ class AccessibilityEnum(ExtendedEnumType):
     OpenAccess = 'O'
 
 
-class ResponsiblePartyKindEnum(ExtendedEnumType):
+class NumberTypeEnum(ExtendedEnumType):
     class Meta:
-        enum = ResponsibleParty.Kind
-
-    Person = "person"
-    Organization = "organization"
-
-
-class TelephoneKindEnum(ExtendedEnumType):
-    class Meta:
-        enum = Telephone.Kind
+        enum = Telephone.NumberType
 
     Voice = "voice"
-    Facsimile = "facsimile"
+    Fax = "facsimile"
+    SMS = "sms"

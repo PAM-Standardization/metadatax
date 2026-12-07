@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from metadatax.acquisition.models.deployment import Deployment
-from metadatax.common.serializers import ContactRoleSerializer
+from metadatax.common.serializers import ResponsibilitySerializer
 from metadatax.equipment.serializers import PlatformSerializer
 from .campaign import CampaignSerializer
 from .channel_configuration import ChannelConfigurationSerializer
@@ -14,7 +14,7 @@ class DeploymentSerializer(serializers.ModelSerializer):
     site = SiteSerializer(required=False)
     campaign = CampaignSerializer(required=False)
     platform = PlatformSerializer()
-    contacts = ContactRoleSerializer(many=True)
+    responsible_parties = ResponsibilitySerializer(many=True)
 
     class Meta:
         model = Deployment

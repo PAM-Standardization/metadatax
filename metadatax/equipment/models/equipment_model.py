@@ -2,26 +2,31 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
 
-from metadatax.common.models import ResponsibleParty
+from metadatax.common.models import Responsibility
 
 
 class EquipmentModel(models.Model):
     """Equipment model"""
 
     class Meta:
-        unique_together = ["name", "provider"]
+        unique_together = ["name", "distributor"]
         db_table = "mx_equipment_equipmentmodel"
         ordering = ("name",)
 
     def __str__(self):
-        return f"{self.provider.name} {self.name}"
+        return f"{self.distributor.party} {self.name}"
 
     name = models.CharField(
         max_length=100,
         help_text="Name of the model",
     )
-    provider = models.ForeignKey(
-        ResponsibleParty, on_delete=models.PROTECT, related_name="provided_equipments"
+    distributor = models.ForeignKey(
+        to='common.Responsibility',
+        on_delete=models.PROTECT,
+        limit_choices_to={
+            "role": Responsibility.Role.DISTRIBUTOR,
+            "organisation__isnull": False,
+        },
     )
 
     battery_slots_count = models.IntegerField(

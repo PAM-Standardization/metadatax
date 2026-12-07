@@ -1,9 +1,14 @@
 from django import forms
 from django_extension.schema.mutations import ModelDeleteMutation
-import graphene
 from graphene_django.forms.mutation import DjangoModelFormMutation
 
-from metadatax.common.models import OnlineResource, ResponsibleParty
+from metadatax.common.models import OnlineResource
+
+__all__ = [
+    'CreateOnlineResourceMutation',
+    'UpdateOnlineResourceMutation',
+    'DeleteOnlineResourceMutation',
+]
 
 
 class CreateOnlineResourceForm(forms.ModelForm):
@@ -15,18 +20,7 @@ class CreateOnlineResourceForm(forms.ModelForm):
 class CreateOnlineResourceMutation(DjangoModelFormMutation):
     class Meta:
         form_class = CreateOnlineResourceForm
-        exclude_fields = ('contact_info', 'id',)
-
-    class Input:
-        responsible_party = graphene.ID(required=True)
-
-    @classmethod
-    def mutate_and_get_payload(cls, root, info, **kwargs):
-        kwargs['contact_info'] = ResponsibleParty.objects.get(
-            pk=kwargs.get('responsible_party')
-        ).get_or_create_contact_info()
-
-        return super().mutate_and_get_payload(root, info, **kwargs)
+        exclude_fields = ('id',)
 
 
 class UpdateOnlineResourceForm(forms.ModelForm):

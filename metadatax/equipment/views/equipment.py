@@ -10,6 +10,7 @@ class EquipmentViewSet(
 ):
     queryset = Equipment.objects.select_related(
         "model",
+        'owner'
     )
     serializer_class = EquipmentSerializer
     permission_classes = [

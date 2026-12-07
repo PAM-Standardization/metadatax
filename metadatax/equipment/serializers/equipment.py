@@ -1,12 +1,12 @@
 from rest_framework import serializers
 
-from metadatax.common.serializers import ResponsiblePartySerializer
+from metadatax.common.serializers import ResponsibilitySerializer
 from metadatax.equipment.models import Equipment
 from .equipment_model import EquipmentModelSerializer
 
 
 class EquipmentSerializer(serializers.ModelSerializer):
-    owner = ResponsiblePartySerializer()
+    owner = ResponsibilitySerializer()
     model = EquipmentModelSerializer()
 
     class Meta:

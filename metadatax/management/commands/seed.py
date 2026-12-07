@@ -10,7 +10,7 @@ from metadatax.acquisition.models import (
     Project, Deployment, ChannelConfiguration,
 )
 from metadatax.acquisition.models.channel_configuration_specifications import ChannelConfigurationRecorderSpecification
-from metadatax.common.models import ResponsibleParty, Accessibility, Role, ContactRelation
+from metadatax.common.models import Individual, Organisation, Accessibility, Responsibility
 from metadatax.data.models import FileFormat
 from metadatax.equipment.models import (
     PlatformType,
@@ -28,11 +28,11 @@ class Contacts:
         self.command = command
 
         self.command.stdout.write("[CREATE] Contacts...", ending="\n")
-        self.OFB: ResponsibleParty = self._create(ResponsibleParty, {"name": "OFB"})
-        self.JohnDoe: ResponsibleParty = self._create(ResponsibleParty, {"name": "John Doe"})
-        self.ENSTA: ResponsibleParty = self._create(ResponsibleParty, {"name": "ENSTA"})
-        self.RTSYS = self._create(ResponsibleParty, {"name": "RTSYS"})
-        self.HTI = self._create(ResponsibleParty, {"name": "HTI"})
+        self.OFB: Organisation = self._create(Organisation, {"name": "OFB"})
+        self.JohnDoe: Individual = self._create(Individual, {"firstname": "John", "lastname": "Doe"})
+        self.ENSTA: Organisation = self._create(Organisation, {"name": "ENSTA"})
+        self.RTSYS: Organisation = self._create(Organisation, {"name": "RTSYS"})
+        self.HTI: Organisation = self._create(Organisation, {"name": "HTI"})
 
     def _create(self, model, params):
         self.command.stdout.write(
@@ -56,7 +56,13 @@ class Equipments:
 
     def _create_recorder(self):
         self.command.stdout.write(f"   > Recorder: LP-440", ending=" ")
-        model = EquipmentModel.objects.create(name="LP-440", provider=self.contacts.RTSYS)
+        model = EquipmentModel.objects.create(
+            name="LP-440",
+            distributor=Responsibility.objects.get_or_create(
+                organisation=self.contacts.RTSYS,
+                role=Responsibility.Role.DISTRIBUTOR
+            )
+        )
         EquipmentModelSpecification.objects.create(
             model=model,
             specification_type=ContentType.objects.get_for_model(RecorderSpecification),
@@ -65,13 +71,22 @@ class Equipments:
         self.recorder = Equipment.objects.create(
             model=model,
             serial_number="001",
-            owner=self.contacts.ENSTA,
+            owner=Responsibility.objects.get_or_create(
+                organisation=self.contacts.ENSTA,
+                role=Responsibility.Role.OWNER
+            )
         )
         self.command.stdout.write("✓", ending="\n")
 
     def _create_hydrophone(self):
         self.command.stdout.write(f"   > Hydrophone: HTI-99HF", ending=" ")
-        model = EquipmentModel.objects.create(name="HTI-99HF", provider=self.contacts.HTI)
+        model = EquipmentModel.objects.create(
+            name="HTI-99HF",
+            distributor=Responsibility.objects.get_or_create(
+                organisation=self.contacts.HTI,
+                role=Responsibility.Role.DISTRIBUTOR
+            )
+        )
         EquipmentModelSpecification.objects.create(
             model=model,
             specification_type=ContentType.objects.get_for_model(HydrophoneSpecification),
@@ -80,7 +95,10 @@ class Equipments:
         self.hydrophone = Equipment.objects.create(
             model=model,
             serial_number="785465",
-            owner=self.contacts.ENSTA,
+            owner=Responsibility.objects.get_or_create(
+                organisation=self.contacts.ENSTA,
+                role=Responsibility.Role.OWNER
+            ),
             sensitivity=-169.9
         )
         self.command.stdout.write("✓", ending="\n")
@@ -115,16 +133,16 @@ class Command(BaseCommand):
             accessibility=Accessibility.REQUEST,
         )
         # Project contacts
-        project.contacts.add(
-            ContactRelation.objects.create(
-                role=Role.MAIN_CONTACT,
+        project.responsible_parties.add(
+            Responsibility.objects.get_or_create(
+                role=Responsibility.Role.POINT_OF_CONTACT,
                 contact=self.contacts.OFB,
             )
         )
-        project.contacts.add(
-            ContactRelation.objects.create(
-                role=Role.PROJECT_MANAGER,
-                contact=self.contacts.JohnDoe,
+        project.responsible_parties.add(
+            Responsibility.objects.get_or_create(
+                role=Responsibility.Role.PRINCIPAL_INVESTIGATOR,
+                individual=self.contacts.JohnDoe,
             )
         )
 
@@ -140,8 +158,18 @@ class Command(BaseCommand):
         mooring_line = Platform.objects.create(
             name="Mooring line CETIROISE",
             type=platform_type,
-            owner=self.contacts.ENSTA,
-            provider=self.contacts.ENSTA,
+        )
+        mooring_line.responsible_parties.add(
+            Responsibility.objects.get_or_create(
+                organisation=self.contacts.ENSTA,
+                role=Responsibility.Role.OWNER
+            )
+        )
+        mooring_line.responsible_parties.add(
+            Responsibility.objects.get_or_create(
+                organisation=self.contacts.ENSTA,
+                role=Responsibility.Role.DISTRIBUTOR
+            )
         )
 
         # Deployments
@@ -171,12 +199,12 @@ class Command(BaseCommand):
             recovery_date=timezone.make_aware(datetime(2022, 8, 23, 11, 19)),
             recovery_vessel=vessel,
         )
-        contact_role = ContactRelation.objects.create(
-            contact=self.contacts.JohnDoe,
-            role=Role.CONTACT_POINT,
+        responsibility = Responsibility.objects.get_or_create(
+            individual=self.contacts.JohnDoe,
+            role=Responsibility.Role.POINT_OF_CONTACT,
         )
         for d in project.deployments.all():
-            d.contacts.add(contact_role)
+            d.responsible_parties.add(responsibility)
 
         file_format, _ = FileFormat.objects.get_or_create(name=".wav")
         channel_a = ChannelConfiguration.objects.create(

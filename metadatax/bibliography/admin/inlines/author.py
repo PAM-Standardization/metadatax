@@ -8,8 +8,8 @@ class AuthorInline(admin.TabularInline):
     model = Author
 
     autocomplete_fields = [
-        "person",
+        "individual",
     ]
     filter_vertical = [
-        "organizations",
+        "organisations",
     ]

@@ -1,16 +1,15 @@
 from django_extension.schema.types import ExtendedNode
-from graphene import ID, relay
+import graphene
 
-from metadatax.common.schema import ResponsiblePartyNode
+from metadatax.common.schema import ResponsibilityNode
 from metadatax.equipment.models import EquipmentModel
 
 
 class EquipmentModelNode(ExtendedNode):
-    id = ID(required=True)
-    provider = ResponsiblePartyNode()
+    id = graphene.ID(required=True)
+    distributor = graphene.NonNull(ResponsibilityNode)
 
     class Meta:
         model = EquipmentModel
         fields = "__all__"
         filter_fields = {}
-        interfaces = (relay.Node,)

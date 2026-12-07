@@ -1,6 +1,5 @@
 from django.db import models
 
-from metadatax.common.models import ResponsibleParty
 from .platform_type import PlatformType
 
 
@@ -8,22 +7,19 @@ class Platform(models.Model):
     """Platform model"""
 
     class Meta:
-        unique_together = ["owner", "provider", "type", "name"]
+        unique_together = ["type", "name"]
         db_table = "mx_equipment_platform"
 
     def __str__(self):
         if self.name:
-            return self.name
-        return f"{self.type} (owner: {self.owner} ; provider: {self.provider})"
+            return f"{self.name} ({self.type})"
+        return self.type
 
-    owner = models.ForeignKey(
-        ResponsibleParty, on_delete=models.PROTECT, related_name="owned_platforms",
-        blank=True, null=True
+    responsible_parties = models.ManyToManyField(
+        to='common.Responsibility',
+        blank=True,
     )
-    provider = models.ForeignKey(
-        ResponsibleParty, on_delete=models.PROTECT, related_name="provided_platforms",
-        blank=True, null=True
-    )
+
     type = models.ForeignKey(
         PlatformType, on_delete=models.PROTECT, related_name="platforms"
     )

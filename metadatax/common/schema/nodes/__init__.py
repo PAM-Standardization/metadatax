@@ -1,2 +1,4 @@
-from .contact_relation import ContactRelationNode
-from .responsible_party import ResponsiblePartyNode
+from .responsibility import ResponsibilityNode
+from .organisation import OrganisationNode
+from .individual import IndividualNode
+from .individual_organisation_relation import IndividualOrganisationRelationNode

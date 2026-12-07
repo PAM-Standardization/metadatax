@@ -1,31 +1,37 @@
 from graphene import ObjectType
 
-from .address import CreateAddressMutation, UpdateAddressMutation, DeleteAddressMutation
-from .telephone import CreateTelephoneMutation, UpdateTelephoneMutation, DeleteTelephoneMutation
-from .online_resource import CreateOnlineResourceMutation, UpdateOnlineResourceMutation, DeleteOnlineResourceMutation
-from .contact import ContactMutation
-from .contact_info import ContactInfoMutation
-from .responsible_party import CreateResponsiblePartyMutation, UpdateResponsiblePartyMutation, \
-    DeleteResponsiblePartyMutation
-from .responsible_party_parent import CreateResponsiblePartyParentMutation, UpdateResponsiblePartyParentMutation, \
-    DeleteResponsiblePartyParentMutation
+from .individual_organisation_relation import *
+from .responsibility import *
+from .address import *
+from .telephone import *
+from .online_resource import *
+from .contact import *
+from .individual import *
+from .organisation import *
 
 
 class CommonMutation(ObjectType):
-    contact = ContactMutation.Field()
+    responsibility = ResponsibilityMutation.Field()
 
-    # ResponsibleParty
-    create_responsible_party = CreateResponsiblePartyMutation.Field()
-    update_responsible_party = UpdateResponsiblePartyMutation.Field()
-    delete_responsible_party = DeleteResponsiblePartyMutation.Field()
+    # Individual
+    create_individual = CreateIndividualMutation.Field()
+    update_individual = UpdateIndividualMutation.Field()
+    delete_individual = DeleteIndividualMutation.Field()
 
-    # ResponsibleParty.parents
-    add_responsible_party_parent = CreateResponsiblePartyParentMutation.Field()
-    update_responsible_party_parent = UpdateResponsiblePartyParentMutation.Field()
-    delete_responsible_party_parent = DeleteResponsiblePartyParentMutation.Field()
+    # Organisation
+    create_organisation = CreateOrganisationMutation.Field()
+    update_organisation = UpdateOrganisationMutation.Field()
+    delete_organisation = DeleteOrganisationMutation.Field()
 
-    # ResponsibleParty.ContactInfo
-    update_responsible_party_contact_info = ContactInfoMutation.Field()
+    # IndividualOrganisationRelation
+    create_individual_organisation_relation = CreateIndividualOrganisationRelationMutation.Field()
+    update_individual_organisation_relation = UpdateIndividualOrganisationRelationMutation.Field()
+    delete_individual_organisation_relation = DeleteIndividualOrganisationRelationMutation.Field()
+
+    # (Individual|Organisation).ContactInfo
+    create_contact_info = CreateContactMutation.Field()
+    update_contact_info = UpdateContactMutation.Field()
+    delete_contact_info = DeleteContactMutation.Field()
 
     # ResponsibleParty.ContactInfo.Address
     create_address = CreateAddressMutation.Field()

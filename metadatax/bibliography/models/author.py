@@ -1,6 +1,5 @@
 from django.db import models
 
-from metadatax.common.models import ResponsibleParty
 from .bibliography import Bibliography
 
 
@@ -8,10 +7,10 @@ class Author(models.Model):
     class Meta:
         db_table = 'mx_bibliography_author'
         unique_together = (("order", "bibliography"),)
-        ordering = ['order', 'person__name']
+        ordering = ['order', 'individual__lastname']
 
     def __str__(self):
-        return f"{self.order} {self.person}"
+        return f"{self.order} {self.individual}"
 
     order = models.PositiveIntegerField(blank=True, null=True)
     bibliography = models.ForeignKey(
@@ -19,15 +18,11 @@ class Author(models.Model):
         on_delete=models.CASCADE,
         related_name="authors",
     )
-    person = models.ForeignKey(
-        ResponsibleParty,
+    individual = models.ForeignKey(
+        to="common.Individual",
         on_delete=models.CASCADE,
-        related_name="authors",
-        limit_choices_to={"kind": ResponsibleParty.Kind.PERSON},
     )
-    organizations = models.ManyToManyField(
-        ResponsibleParty,
-        related_name="bibliography_authors",
+    organisations = models.ManyToManyField(
+        to="common.Organisation",
         blank=True,
-        limit_choices_to={"kind": ResponsibleParty.Kind.ORGANIZATION},
     )

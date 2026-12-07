@@ -1,15 +1,14 @@
-from .__enums__ import Role, Accessibility
+from .__enums__ import Accessibility
 
 from .tag import Tag
 
-from .contact_relation import ContactRelation
-from .tagged_item import TaggedItem
+from .address import Address
+from .telephone import Telephone
+from .online_resource import OnlineResource
+from .contact import Contact
+from .individual import Individual
+from .organisation import Organisation
+from .individual_organisation_relation import IndividualOrganisationRelation
+from .responsibility import Responsibility
 
-from .responsible_party import (
-    ResponsibleParty,
-    ResponsiblePartyParentRelation,
-    ContactInfo,
-    Address,
-    OnlineResource,
-    Telephone,
-)
+from .tagged_item import TaggedItem

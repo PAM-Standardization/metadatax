@@ -11,7 +11,7 @@ class MaintenanceViewSet(
     queryset = Maintenance.objects.select_related(
         "type",
         "maintainer",
-    )
+    ).prefetch_related('responsible_party')
     serializer_class = MaintenanceSerializer
     permission_classes = [
         IsAuthenticatedOrReadOnly,

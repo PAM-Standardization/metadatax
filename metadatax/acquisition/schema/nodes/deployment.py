@@ -3,14 +3,14 @@ from django_extension.schema.types import ExtendedNode
 import graphene_django_optimizer
 
 from metadatax.acquisition.models import Deployment
-from metadatax.common.schema import ContactRelationNode
+from metadatax.common.schema import ResponsibilityNode
 from .deployment_mobile_position import DeploymentMobilePositionNode
 
 
 class DeploymentNode(ExtendedNode):
     mobile_positions = graphene.List(DeploymentMobilePositionNode)
 
-    contacts = graphene.List(ContactRelationNode)
+    responsible_parties = graphene.List(ResponsibilityNode)
 
     class Meta:
         model = Deployment
@@ -32,8 +32,8 @@ class DeploymentNode(ExtendedNode):
             "description": ["icontains"],
         }
 
-    def resolve_contacts(self: Deployment, info):
-        return self.contacts.all()
+    def resolve_responsible_parties(self: Deployment, info):
+        return self.responsible_parties.all()
 
     display_name = graphene.String(required=True)
 

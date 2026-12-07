@@ -44,7 +44,7 @@ class EquipmentModelAdmin(ExtendedModelAdmin):
     form = EquipmentModelForm
     list_display = [
         "name",
-        "provider",
+        "distributor",
         "battery_slots_count",
         "battery_type",
         "cables",
@@ -55,14 +55,16 @@ class EquipmentModelAdmin(ExtendedModelAdmin):
     ]
     search_fields = [
         "name",
-        "provider__name",
+        "distributor__organisation__name",
+        "distributor__individual__firstname",
+        "distributor__individual__lastname",
         "specification_relations__specification_type__model",
     ]
     list_filter = [
         SpecificationTypeFilter,
     ]
     autocomplete_fields = [
-        "provider",
+        "distributor",
     ]
 
     fieldsets = [
@@ -71,7 +73,7 @@ class EquipmentModelAdmin(ExtendedModelAdmin):
             {
                 "fields": [
                     "name",
-                    "provider",
+                    "distributor",
                     "battery_slots_count",
                     "battery_type",
                     "cables",

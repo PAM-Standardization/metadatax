@@ -6,6 +6,9 @@ from .nodes import *
 
 
 class CommonQuery(ObjectType):
-    # ResponsibleParty
-    all_responsible_parties = DjangoPaginationConnectionField(ResponsiblePartyNode)
-    responsible_party_by_id = ByIdField(ResponsiblePartyNode)
+    # Individuals
+    all_individuals = DjangoPaginationConnectionField(IndividualNode)
+    individual_by_id = ByIdField(IndividualNode)
+    # Organisations
+    all_organisations = DjangoPaginationConnectionField(OrganisationNode)
+    organisation_by_id = ByIdField(OrganisationNode)

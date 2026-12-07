@@ -1,7 +1,7 @@
 from django.contrib.contenttypes.models import ContentType
 from rest_framework import serializers
 
-from metadatax.common.serializers import ResponsiblePartySerializer
+from metadatax.common.serializers import ResponsibilitySerializer
 from metadatax.equipment.models import EquipmentModel, EquipmentModelSpecification
 from .specifications import (
     AcousticDetectorSpecificationSerializer,
@@ -45,8 +45,7 @@ class EquipmentModelSpecificationSerializer(serializers.ModelSerializer):
 
 
 class EquipmentModelSerializer(serializers.ModelSerializer):
-    provider = ResponsiblePartySerializer()
-    specification_relations = EquipmentModelSpecificationSerializer(many=True)
+    distributor = ResponsibilitySerializer()
 
     class Meta:
         model = EquipmentModel

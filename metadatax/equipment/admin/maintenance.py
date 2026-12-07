@@ -4,6 +4,13 @@ from django_extension.admin import ExtendedModelAdmin
 from metadatax.equipment.models import Maintenance
 
 
+class MaintenanceResponsiblePartiesInline(admin.TabularInline):
+    model = Maintenance.responsible_parties.through
+    extra = 0
+    verbose_name = 'Responsible party'
+    verbose_name_plural = 'Responsible parties'
+
+
 @admin.register(Maintenance)
 class MaintenanceAdmin(ExtendedModelAdmin):
     list_display = [
@@ -12,7 +19,7 @@ class MaintenanceAdmin(ExtendedModelAdmin):
         "platform",
         "equipment",
         "description",
-        "maintainer",
+        "list_responsible_parties",
     ]
     search_fields = [
         "type__name",
@@ -21,11 +28,19 @@ class MaintenanceAdmin(ExtendedModelAdmin):
         "equipment__serial_number",
         "equipment__model__name",
         "equipment__name",
-        "maintainer__name",
+        "responsible_parties__organisation__name",
+        "responsible_parties__individual__firstname",
+        "responsible_parties__individual__lastname",
     ]
     autocomplete_fields = [
         "type",
-        "maintainer",
         "platform",
         "equipment",
     ]
+    inlines = [
+        MaintenanceResponsiblePartiesInline
+    ]
+
+    @admin.display(description='Responsible parties')
+    def list_responsible_parties(self, obj: Maintenance):
+        return self.list_queryset(obj.responsible_parties.all())

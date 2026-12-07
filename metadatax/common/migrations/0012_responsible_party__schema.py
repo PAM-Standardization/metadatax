@@ -12,7 +12,7 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name="ContactInfo",
+            name="Contact",
             fields=[
                 (
                     "id",
@@ -25,24 +25,24 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "hours_of_service",
-                    models.CharField(
+                    models.TextField(
                         blank=True,
-                        help_text="Information on when responsibleParty can be reached.",
+                        help_text="Supplemental instructions on how or when to contact the individual or organisation",
                         null=True,
                     ),
                 ),
                 (
-                    "contact_instructions",
+                    "contact_type",
                     models.TextField(
                         blank=True,
-                        help_text="Information about contacting the person or organization detailed in the fields above.",
+                        help_text="Type of the contact. (eg: technical support or helpdesk, public relations, administrative...)",
                         null=True,
                     ),
                 ),
             ],
             options={
-                "verbose_name_plural": "contact info",
-                "db_table": "mx_common_contactinfo",
+                "db_table": "mx_common_contact",
+
             },
         ),
         migrations.CreateModel(
@@ -58,35 +58,53 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 (
+                    "contact",
+                    models.ForeignKey(
+                        to='common.Contact',
+                        on_delete=models.CASCADE,
+                        related_name="address",
+                    ),
+                ),
+                (
                     "delivery_point",
-                    models.CharField(
-                        blank=True, help_text="street, PO box...", null=True
+                    django.contrib.postgres.fields.ArrayField(
+                        base_field=models.CharField(),
+                        blank=True,
+                        null=True,
+                        size=None,
+                        help_text="Address line for the location. (eg:  street number and name, suite number, etc.)",
                     ),
                 ),
                 (
                     "city",
-                    models.CharField(blank=True, help_text="Delivery city.", null=True),
+                    models.CharField(
+                        blank=True,
+                        null=True,
+                        help_text="City of the location."
+                    ),
                 ),
                 (
                     "administrative_area",
                     models.CharField(
                         blank=True,
-                        help_text="Delivery area, such as state, department, or province.",
                         null=True,
+                        help_text="State, province of the location."
                     ),
                 ),
                 (
                     "postal_code",
                     models.CharField(
                         blank=True,
-                        help_text="Postal service delivery aid, e.g., United States zip code, French code postal, Mexican código postal, etc.",
                         null=True,
+                        help_text="ZIP or other postal code"
                     ),
                 ),
                 (
                     "country",
                     models.CharField(
-                        blank=True, help_text="Delivery country.", null=True
+                        blank=True,
+                        null=True,
+                        help_text="Country of the address."
                     ),
                 ),
                 (
@@ -96,14 +114,7 @@ class Migration(migrations.Migration):
                         blank=True,
                         null=True,
                         size=None,
-                    ),
-                ),
-                (
-                    "contact_info",
-                    models.ForeignKey(
-                        on_delete=django.db.models.deletion.CASCADE,
-                        related_name="addresses",
-                        to="common.contactinfo",
+                        help_text="Address of the electronic mailbox of the responsible organisation or individual."
                     ),
                 ),
             ],
@@ -123,21 +134,34 @@ class Migration(migrations.Migration):
                         verbose_name="ID",
                     ),
                 ),
-                ("linkage", models.URLField(max_length=2000)),
-                ("name", models.CharField(blank=True, max_length=255, null=True)),
-                ("description", models.TextField(blank=True, null=True)),
                 (
-                    "contact_info",
+                    "contact",
                     models.ForeignKey(
-                        on_delete=django.db.models.deletion.CASCADE,
-                        related_name="online_resources",
-                        to="common.contactinfo",
+                        to='common.Contact',
+                        on_delete=models.CASCADE,
+                        related_name="online_resource",
                     ),
                 ),
+                ("linkage", models.URLField(
+                    max_length=2000,
+                    help_text="Location (address) for on-line access using a Uniform Resource Locator/ Uniform Resource Identifier "
+                              "address or similar addressing scheme such as http://www.statkart.no/isotc211."
+                )),
+                ("name", models.CharField(
+                    max_length=255,
+                    blank=True,
+                    null=True,
+                    help_text="Name of online resource.",
+                )),
+                ("description", models.TextField(
+                    blank=True,
+                    null=True,
+                    help_text="Detailed text description of what the online resource is/does.",
+                )),
             ],
             options={
                 "verbose_name": "online resource",
-                "db_table": "mx_common_onlineressource",
+                "db_table": "mx_common_online_ressource",
             },
         ),
         migrations.CreateModel(
@@ -153,34 +177,42 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 (
-                    "kind",
+                    "contact",
+                    models.ForeignKey(
+                        to='common.Contact',
+                        on_delete=models.CASCADE,
+                        related_name="phone",
+                    ),
+                ),
+                (
+                    "number_type",
                     models.CharField(
-                        choices=[("voice", "Voice"), ("facsimile", "Facsimile")],
                         max_length=9,
+                        choices=[
+                            ("voice", "Voice"),
+                            ("facsimile", "Fax"),
+                            ("sms", "SMS"),
+                        ],
+                        blank=True,
+                        null=True,
+                        help_text="Type of telephone number."
                     ),
                 ),
                 (
                     "number",
                     models.CharField(
-                        help_text="Textual representation of a telephone number, e.g., +1 555-589-2983.",
                         max_length=255,
-                    ),
-                ),
-                (
-                    "contact_info",
-                    models.ForeignKey(
-                        on_delete=django.db.models.deletion.CASCADE,
-                        related_name="phone_numbers",
-                        to="common.contactinfo",
+                        help_text="Telephone number by which individuals can contact responsible organisation or individual."
                     ),
                 ),
             ],
             options={
                 "db_table": "mx_common_telephone",
+                "unique_together": {("number", "number_type")}
             },
         ),
         migrations.CreateModel(
-            name="ResponsibleParty",
+            name="Individual",
             fields=[
                 (
                     "id",
@@ -192,57 +224,81 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 (
-                    "kind",
+                    "firstname",
                     models.CharField(
-                        choices=[
-                            ("person", "Person"),
-                            ("organization", "Organization"),
-                        ],
-                        help_text="Kind of responsible party (person | organization)",
-                        max_length=12,
+                        max_length=255,
                     ),
                 ),
                 (
-                    "external_id",
+                    "lastname",
                     models.CharField(
+                        max_length=255,
+                    ),
+                ),
+                (
+                    "contact_info",
+                    models.ManyToManyField(
+                        to='common.Contact',
                         blank=True,
-                        help_text="A handle to an external database. This is useful for exposing data publicly in settings where privacy concerns prevent the release of individuals’ names.",
+                    )
+                ),
+                (
+                    "person",
+                    models.ForeignKey(
+                        to='common.Person',
+                        on_delete=models.SET_NULL,
+                        related_name="individuals",
+                        blank=True,
                         null=True,
+                    ),
+                ),
+            ],
+            options={
+                "db_table": "mx_common_individual",
+            },
+        ),
+        migrations.CreateModel(
+            name="Organisation",
+            fields=[
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
                     ),
                 ),
                 (
                     "name",
                     models.CharField(
-                        help_text="Responsible party’s name. When there are privacy concerns, a uniform resource identifier (URI) may be used in place of the person’s name."
-                    ),
-                ),
-                (
-                    "position",
-                    models.CharField(
-                        blank=True,
-                        help_text="Role or title of the responsible party.",
-                        null=True,
+                        max_length=255,
                     ),
                 ),
                 (
                     "contact_info",
-                    models.OneToOneField(
+                    models.ManyToManyField(
+                        to='common.Contact',
                         blank=True,
-                        help_text="A set of contact information",
+                    )
+                ),
+                (
+                    "institution",
+                    models.ForeignKey(
+                        to='common.Institution',
+                        on_delete=models.SET_NULL,
+                        related_name="organisations",
+                        blank=True,
                         null=True,
-                        on_delete=django.db.models.deletion.SET_NULL,
-                        related_name="responsible_party",
-                        to="common.contactinfo",
                     ),
                 ),
             ],
             options={
-                "verbose_name_plural": "responsible parties",
-                "db_table": "mx_common_responsibleparty",
+                "db_table": "mx_common_organisation",
             },
         ),
         migrations.CreateModel(
-            name="ResponsiblePartyParentRelation",
+            name="IndividualOrganisationRelation",
             fields=[
                 (
                     "id",
@@ -256,57 +312,126 @@ class Migration(migrations.Migration):
                 ("from_date", models.DateField(blank=True, null=True)),
                 ("to_date", models.DateField(blank=True, null=True)),
                 (
-                    "child",
+                    "individual",
                     models.ForeignKey(
-                        on_delete=django.db.models.deletion.CASCADE,
-                        related_name="parent_relations",
-                        to="common.responsibleparty",
+                        to="common.Individual",
+                        on_delete=models.PROTECT,
+                        related_name="employers",
                     ),
                 ),
                 (
-                    "parent",
+                    "organisation",
                     models.ForeignKey(
-                        on_delete=django.db.models.deletion.CASCADE,
-                        related_name="children_relations",
-                        to="common.responsibleparty",
+                        to="common.Organisation",
+                        related_name="employees",
+                        on_delete=models.PROTECT,
+                    ),
+                ),
+                (
+                    "position_name",
+                    models.CharField(
+                        max_length=255,
+                        null=True,
+                        blank=True,
+                        help_text="Position of the individual in the organisation.",
+                    )
+                ),
+                (
+                    "team_name",
+                    models.CharField(
+                        max_length=255,
+                        null=True,
+                        blank=True,
+                        help_text="Team of the individual in the organisation.",
+                    )
+                )
+            ],
+            options={
+                "db_table": "mx_common_individual_organisation_relation",
+            },
+        ),
+        migrations.CreateModel(
+            name="Responsibility",
+            fields=[
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "role",
+                    models.CharField(
+                        max_length=10,
+                        choices=[
+                            ("RP", "Resource Provider"),
+                            ("Custodian", "Custodian"),
+                            ("Owner", "Owner"),
+                            ("User", "User"),
+                            ("Distrib", "Distributor"),
+                            ("Origin", "Originator"),
+                            ("PC", "Point of Contact"),
+                            ("PI", "Principal Investigator"),
+                            ("Process", "Processor"),
+                            ("Author", "Author"),
+                            ("Sponsor", "Sponsor"),
+                            ("CA", "Co Author"),
+                            ("Collab", "Collaborator"),
+                            ("Edit", "Editor"),
+                            ("Med", "Mediator"),
+                            ("RH", "Rights Holder"),
+                            ("Contrib", "Contributor"),
+                            ("Funder", "Funder"),
+                            ("SH", "Stake holder"),
+                        ],
+                    ),
+                ),
+                (
+                    "individual",
+                    models.ForeignKey(
+                        to='common.Individual',
+                        on_delete=models.PROTECT,
+                        blank=True,
+                        null=True,
+                    ),
+                ),
+                (
+                    "organisation",
+                    models.ForeignKey(
+                        to='common.Organisation',
+                        on_delete=models.PROTECT,
+                        blank=True,
+                        null=True,
+                    ),
+                ),
+                (
+                    "contact_relation",
+                    models.ForeignKey(
+                        to='common.ContactRelation',
+                        related_name="responsibilities",
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        blank=True,
+                        null=True,
                     ),
                 ),
             ],
             options={
-                "db_table": "mx_common_responsiblepartyparentrelation",
+                "db_table": "mx_common_responsibility",
+                "unique_together": {('role', 'individual', 'organisation')},
             },
         ),
-        migrations.AddField(
-            model_name="responsibleparty",
-            name="parents",
-            field=models.ManyToManyField(
-                blank=True,
-                to="common.responsibleparty",
-                help_text="Parent organization to this responsible party",
-                through="ResponsiblePartyParentRelation",
-                related_name="children",
-                symmetrical=False,
-                limit_choices_to={"kind": "organization"},
-            ),
-        ),
-        migrations.RenameField(
-            model_name="contactrelation",
-            old_name="contact_id",
-            new_name="old_contact_id",
-        ),
-        migrations.RenameField(
-            model_name="contactrelation",
-            old_name="contact_type",
-            new_name="old_contact_type",
-        ),
-        migrations.AddField(
-            model_name="contactrelation",
-            name="contact",
-            field=models.ForeignKey(
-                blank=True,
-                null=True,
-                on_delete=django.db.models.deletion.PROTECT,
-                to="common.responsibleparty",
+        migrations.AddConstraint(
+            model_name="Responsibility",
+            constraint=models.CheckConstraint(
+                condition=models.Q(
+                    models.Q(("individual__isnull", False), ("organisation__isnull", True)),
+                    models.Q(("individual__isnull", True), ("organisation__isnull", False)),
+                    _connector="OR",
+                ),
+                name="responsibility__organisation_xor_individual",
             ),
         ),
     ]

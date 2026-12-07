@@ -1,10 +1,15 @@
 from django import forms
 from django_extension.schema.mutations import ModelDeleteMutation
-import graphene
 from graphene_django.forms.mutation import DjangoModelFormMutation
 
-from metadatax.common.models import Telephone, ResponsibleParty
-from ..enums import TelephoneKindEnum
+from metadatax.common.models import Telephone
+from ..enums import NumberTypeEnum
+
+__all__ = [
+    'CreateTelephoneMutation',
+    'UpdateTelephoneMutation',
+    'DeleteTelephoneMutation',
+]
 
 
 class CreateTelephoneForm(forms.ModelForm):
@@ -16,17 +21,13 @@ class CreateTelephoneForm(forms.ModelForm):
 class CreateTelephoneMutation(DjangoModelFormMutation):
     class Meta:
         form_class = CreateTelephoneForm
-        exclude_fields = ('contact_info', 'id', 'kind')
+        exclude_fields = ('id', 'kind')
 
     class Input:
-        responsible_party = graphene.ID(required=True)
-        kind = TelephoneKindEnum(required=True)
+        kind = NumberTypeEnum(required=True)
 
     @classmethod
     def mutate_and_get_payload(cls, root, info, **kwargs):
-        kwargs['contact_info'] = ResponsibleParty.objects.get(
-            pk=kwargs.get('responsible_party')
-        ).get_or_create_contact_info()
         kwargs['kind'] = kwargs.get('kind').value
 
         return super().mutate_and_get_payload(root, info, **kwargs)
@@ -44,7 +45,7 @@ class UpdateTelephoneMutation(DjangoModelFormMutation):
         exclude_fields = ('kind',)
 
     class Input:
-        kind = TelephoneKindEnum(required=True)
+        kind = NumberTypeEnum(required=True)
 
     @classmethod
     def mutate_and_get_payload(cls, root, info, **kwargs):

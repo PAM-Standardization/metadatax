@@ -7,43 +7,30 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
     dependencies = [
         ("bibliography", "0007_refacto"),
+        ("common", "0012_responsible_party__schema"),
     ]
 
     operations = [
-        migrations.AlterModelOptions(
-            name="author",
-            options={"ordering": ["order", "old_person__last_name"]},
-        ),
-        migrations.RenameField(
-            model_name="author",
-            old_name="institutions",
-            new_name="old_institutions",
-        ),
-        migrations.RenameField(
-            model_name="author",
-            old_name="person",
-            new_name="old_person",
-        ),
         migrations.AddField(
             model_name="author",
-            name="organizations",
+            name="organisations",
             field=models.ManyToManyField(
+                to="common.Organisation",
                 blank=True,
-                related_name="bibliography_authors",
-                to="common.responsibleparty",
-                limit_choices_to={"kind": "organization"},
             ),
         ),
         migrations.AddField(
             model_name="author",
-            name="person",
+            name="individual",
             field=models.ForeignKey(
                 blank=True,
                 null=True,
                 on_delete=django.db.models.deletion.CASCADE,
-                related_name="authors",
-                to="common.responsibleparty",
-                limit_choices_to={"kind": "person"},
+                to="common.Individual",
             ),
+        ),
+        migrations.AlterModelOptions(
+            name="author",
+            options={"ordering": ["order", "individual__lastname"]},
         ),
     ]

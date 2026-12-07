@@ -6,31 +6,25 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("common", "0014_responsible_party__data_clean"),
+        ("common", "0013_responsible_party__data"),
         ("bibliography", "0008_responsible_party__schema"),
     ]
 
     operations = [
-        migrations.AlterModelOptions(
-            name="author",
-            options={"ordering": ["order", "person__name"]},
+        migrations.RemoveField(
+            model_name="author",
+            name="institutions",
         ),
         migrations.RemoveField(
             model_name="author",
-            name="old_institutions",
-        ),
-        migrations.RemoveField(
-            model_name="author",
-            name="old_person",
+            name="person",
         ),
         migrations.AlterField(
             model_name="author",
-            name="person",
+            name="individual",
             field=models.ForeignKey(
                 on_delete=django.db.models.deletion.CASCADE,
-                related_name="authors",
-                to="common.responsibleparty",
-                limit_choices_to={"kind": "person"},
+                to="common.Individual",
             ),
         ),
     ]

@@ -11,5 +11,5 @@ class AuthorNode(ExtendedNode):
             "id": ["exact", "in"],
             "order": ["exact", "lt", "lte", "gt", "gte"],
             "bibliography_id": ["exact", "in"],
-            "person_id": ["exact", "in"],
+            "individual_id": ["exact", "in"],
         }

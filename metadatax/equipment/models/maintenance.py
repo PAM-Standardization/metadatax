@@ -2,7 +2,6 @@ import datetime
 
 from django.db import models
 
-from metadatax.common.models import ResponsibleParty
 from metadatax.utils import custom_fields
 from .equipment import Equipment
 from .maintenance_type import MaintenanceType
@@ -18,7 +17,7 @@ class Maintenance(models.Model):
                 name="maintenance_concern_platform_or_equipment",
                 condition=models.Q(platform__isnull=False, equipment__isnull=True)
                           | models.Q(platform__isnull=True, equipment__isnull=False),
-            )
+            ),
         ]
 
     def __str__(self):
@@ -37,12 +36,10 @@ class Maintenance(models.Model):
         null=True,
         help_text="Description of the maintenance",
     )
-    maintainer = models.ForeignKey(
-        ResponsibleParty,
-        on_delete=models.PROTECT,
-        related_name="performed_maintenances",
+
+    responsible_parties = models.ManyToManyField(
+        to='common.Responsibility',
         blank=True,
-        null=True,
     )
 
     platform = models.ForeignKey(

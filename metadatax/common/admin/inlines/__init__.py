@@ -1,4 +1,5 @@
 from .address import AddressInline
 from .online_resource import OnlineResourceInline
-from .responsible_party_parent_relation import ResponsiblePartyParentRelationInline
 from .telephone import TelephoneInline
+
+from .individual_organisation_relation import IndividualEmployersInline, OrganisationEmployeesInline

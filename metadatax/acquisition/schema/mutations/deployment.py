@@ -4,7 +4,7 @@ from graphene import Field
 from graphene_django.forms.mutation import DjangoModelFormMutation
 
 from metadatax.acquisition.models import Deployment
-from metadatax.common.schema.mutations.contact import ContactMutation
+from metadatax.common.schema.mutations import ResponsibilityMutation
 from metadatax.data.schema.mutations.visual_observation import VisualObservationInput
 from ..nodes import DeploymentNode
 
@@ -23,7 +23,7 @@ class DeploymentInput(graphene.InputObjectType):
     deployment_vessel = graphene.String(required=False)
     recovery_date = graphene.DateTime(required=False)
     recovery_vessel = graphene.String(required=False)
-    contacts = graphene.List(ContactMutation.Input)
+    responsible_parties = graphene.List(ResponsibilityMutation.Input)
     description = graphene.String(required=False)
 
     visual_observations = graphene.List(VisualObservationInput)
