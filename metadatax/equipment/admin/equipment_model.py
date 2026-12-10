@@ -3,7 +3,7 @@ from django.db.models import Q, Exists, OuterRef
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from django_admin_multiple_choice_list_filter.list_filters import MultipleChoiceListFilter
-from django_extension.admin import ExtendedModelAdmin
+from django_sidekit.admin import ExtendedModelAdmin
 
 from metadatax.equipment.forms.equipment_model import EquipmentModelForm
 from metadatax.equipment.models import EquipmentModel, AcousticDetectorSpecification, HydrophoneSpecification, \

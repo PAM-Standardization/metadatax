@@ -1,5 +1,5 @@
 from django.contrib.contenttypes.models import ContentType
-from django_extension.serializers import EnumField
+from django_sidekit.serializers import EnumField
 from rest_framework import serializers
 
 from metadatax.common.models import ContactRelation, Person, Team, Institution, Role

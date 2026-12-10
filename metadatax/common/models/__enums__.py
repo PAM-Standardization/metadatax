@@ -1,4 +1,4 @@
-from django_extension.models import ExtendedEnum
+from django_sidekit.models import ExtendedEnum
 
 
 class Accessibility(ExtendedEnum):

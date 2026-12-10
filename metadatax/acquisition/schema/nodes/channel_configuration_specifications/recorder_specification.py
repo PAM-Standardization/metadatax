@@ -1,7 +1,7 @@
 """Acquisition models for metadata app"""
 
 import graphene
-from django_extension.schema.types import ExtendedNode
+from django_sidekit.schema.types import ExtendedNode
 
 from metadatax.acquisition.models.channel_configuration_specifications import ChannelConfigurationRecorderSpecification
 from metadatax.data.schema import FileFormatNode

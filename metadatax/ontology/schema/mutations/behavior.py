@@ -1,5 +1,5 @@
 from django import forms
-from django_extension.schema.mutations import ExtendedModelFormMutation
+from django_sidekit.schema.mutations import ExtendedModelFormMutation
 
 from metadatax.ontology.models import Behavior
 

@@ -2,7 +2,7 @@ from django import forms
 from django.contrib import admin
 from django.forms import widgets
 from django.utils.safestring import mark_safe
-from django_extension.admin import ExtendedModelAdmin
+from django_sidekit.admin import ExtendedModelAdmin
 
 from metadatax.acquisition.models import Project, Financing
 from metadatax.acquisition.serializers import ProjectExportSerializer

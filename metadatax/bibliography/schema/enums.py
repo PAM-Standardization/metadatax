@@ -1,5 +1,5 @@
 import graphene
-from django_extension.schema.types import ExtendedEnumType
+from django_sidekit.schema.types import ExtendedEnumType
 
 from metadatax.bibliography.models import BibliographyStatus, BibliographyType
 

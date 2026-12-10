@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from django_better_admin_arrayfield.admin.mixins import DynamicArrayMixin
-from django_extension.admin import ExtendedModelAdmin
+from django_sidekit.admin import ExtendedModelAdmin
 
 from metadatax.ontology.models import Label, LabelDisplay
 from metadatax.ontology.serializers import LabelSerializer

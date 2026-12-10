@@ -1,5 +1,5 @@
 import graphene
-from django_extension.schema.types import ExtendedNode
+from django_sidekit.schema.types import ExtendedNode
 
 from metadatax.acquisition.models import ChannelConfiguration
 from metadatax.equipment.schema import EquipmentNode

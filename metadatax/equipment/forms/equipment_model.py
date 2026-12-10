@@ -6,7 +6,7 @@ from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from django.db.models import QuerySet, Q
-from django_extension.forms.widgets import AdminAutocompleteSelectMultipleWidget
+from django_sidekit.forms.widgets import AdminAutocompleteSelectMultipleWidget
 
 from metadatax.equipment.models import EquipmentModel, StorageSpecification, RecorderSpecification, \
     EquipmentModelSpecification, HydrophoneSpecification, AcousticDetectorSpecification

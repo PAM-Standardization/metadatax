@@ -1,5 +1,5 @@
 from django.core.exceptions import ValidationError
-from django_extension.forms import ExtendedForm
+from django_sidekit.forms import ExtendedForm
 
 from metadatax.common.forms import TaggedItemForm
 from metadatax.bibliography.models import Bibliography, BibliographyStatus

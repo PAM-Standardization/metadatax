@@ -1,36 +1,49 @@
-[tool.poetry]
+[project]
 name = "metadatax"
 version = "1.0.8"
 description = "PAM acquisition metadata"
-authors = ["Your Name <you@example.com>"]
-license = "GPL-3.0"
+authors = [{ name = "Your Name", email = "you@example.com" }]
+requires-python = ">=3.12,<3.14"
 readme = "README.md"
+    license = "MIT"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "Django>=5.2,<5.3",
+    "djangorestframework>=3.16,<4",
+    "django-filter>=2",
+    "python-dotenv>=1.0.1,<2",
+    "psycopg2-binary>=2.9.10,<3",
+    "django-model-prefix>=1.1.0,<2",
+    "graphene-django>=3.2.3,<4",
+    "graphene-django-pagination",
+    "django-admin-multiple-choice-list-filter>=0.1.1,<0.2",
+    "django-better-admin-arrayfield>=1.4.2,<2",
+    "django-durationwidget>=1.0.5,<2",
+    "graphene-django-optimizer>=0.10.0,<0.11",
+    "django-sidekit>=1.1.1,<2",
+]
 
-[tool.poetry.dependencies]
-python = ">=3.12,<3.14"
-Django = ">=5.2,<5.3"
-djangorestframework = "^3.16"
-django-filter = ">=2"
-python-dotenv = "^1.0.1"
-psycopg2-binary = "^2.9.10"
-django-model-prefix = "^1.1.0"
-graphene-django = "^3.2.3"
+[dependency-groups]
+dev = [
+    "drf-yasg>=1.21.7,<2",
+    "drf-spectacular>=0.27.2,<0.28",
+    "black>=22.10.0,<23",
+]
+prod = ["gunicorn>=23.0,<24"]
+
+[tool.uv]
+default-groups = "all"
+
+[tool.uv.sources]
 graphene-django-pagination = { url = "https://github.com/instruct-br/graphene-django-pagination/archive/master.zip" }
-django-admin-multiple-choice-list-filter = "^0.1.1"
-django-better-admin-arrayfield = "^1.4.2"
-django-durationwidget = "^1.0.5"
-graphene-django-optimizer = "^0.10.0"
-#django-extension = { path = "../django-extension", develop = true }
-django-extension = { url = "https://github.com/Project-OSmOSE/django-extension/archive/refs/tags/v1.0.0.tar.gz" }
 
-[tool.poetry.group.dev.dependencies]
-drf-yasg = "^1.21.7"
-drf-spectacular = "^0.27.2"
-black = "^22.10.0"
-
-[tool.poetry.group.prod.dependencies]
-gunicorn = "^23.0"
+[tool.uv.build-backend]
+module-root = ""
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["uv_build>=0.10.1,<0.11.0"]
+build-backend = "uv_build"

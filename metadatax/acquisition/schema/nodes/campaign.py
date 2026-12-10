@@ -1,5 +1,5 @@
-from django_extension.schema.interfaces import ExtendedInterface
-from django_extension.schema.types import ExtendedNode
+from django_sidekit.schema.interfaces import ExtendedInterface
+from django_sidekit.schema.types import ExtendedNode
 
 from metadatax.acquisition.models import Campaign
 

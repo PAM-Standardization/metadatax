@@ -1,4 +1,4 @@
-from django_extension.serializers.fields import EnumField
+from django_sidekit.serializers.fields import EnumField
 from rest_framework import serializers
 
 from metadatax.equipment.models import HydrophoneDirectivity, HydrophoneSpecification

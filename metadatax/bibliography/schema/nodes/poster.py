@@ -1,5 +1,5 @@
 import graphene
-from django_extension.schema.types import ExtendedNode
+from django_sidekit.schema.types import ExtendedNode
 
 from metadatax.bibliography.models import Poster
 from metadatax.bibliography.schema.enums import BibliographyStatusEnum, BibliographyTypeEnum

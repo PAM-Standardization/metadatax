@@ -1,4 +1,4 @@
-from django_extension.schema.types import ExtendedNode
+from django_sidekit.schema.types import ExtendedNode
 import graphene
 import graphene_django_optimizer
 

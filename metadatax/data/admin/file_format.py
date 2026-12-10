@@ -1,6 +1,6 @@
 """Acquisition metadata administration"""
 from django.contrib import admin
-from django_extension.admin import ExtendedModelAdmin
+from django_sidekit.admin import ExtendedModelAdmin
 
 from metadatax.data.models import FileFormat
 

@@ -10,7 +10,7 @@ from django.core import validators
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.utils import timezone
 from django.utils.safestring import mark_safe
-from django_extension.admin import ExtendedModelAdmin
+from django_sidekit.admin import ExtendedModelAdmin
 
 from metadatax.acquisition.models import Deployment, DeploymentMobilePosition
 from metadatax.acquisition.serializers import DeploymentExportSerializer

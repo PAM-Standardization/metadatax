@@ -2,7 +2,7 @@ from django import forms
 from django.contrib import admin
 from django.forms import widgets
 from django.forms.utils import ErrorList
-from django_extension.admin import ExtendedModelAdmin
+from django_sidekit.admin import ExtendedModelAdmin
 
 from metadatax.common.models import Accessibility
 from metadatax.data.models import AudioFile, AudioProperties

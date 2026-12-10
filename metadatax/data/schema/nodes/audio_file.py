@@ -1,6 +1,6 @@
 import graphene
 import graphene_django_optimizer
-from django_extension.schema.types import ExtendedNode
+from django_sidekit.schema.types import ExtendedNode
 
 from metadatax.common.schema import AccessibilityEnum
 from metadatax.data.models import AudioFile

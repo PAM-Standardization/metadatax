@@ -1,4 +1,4 @@
-from django_extension.schema.types import ExtendedEnumType
+from django_sidekit.schema.types import ExtendedEnumType
 import graphene
 
 from metadatax.common.models import Role, Accessibility

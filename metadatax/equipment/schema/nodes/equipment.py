@@ -1,7 +1,7 @@
 from django.contrib.contenttypes.models import ContentType
 from django.db.models import QuerySet, Exists, OuterRef
-from django_extension.filters import ExtendedFilterSet
-from django_extension.schema.types import ExtendedNode
+from django_sidekit.filters import ExtendedFilterSet
+from django_sidekit.schema.types import ExtendedNode
 from django_filters import BooleanFilter
 from graphene import String
 import graphene_django_optimizer

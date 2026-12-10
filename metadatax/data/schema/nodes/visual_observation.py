@@ -1,6 +1,6 @@
 import graphene
 from django.db.models import QuerySet
-from django_extension.schema.types import ExtendedNode
+from django_sidekit.schema.types import ExtendedNode
 
 from metadatax.common.schema import PersonNode
 from metadatax.data.models import VisualObservation, Behavior

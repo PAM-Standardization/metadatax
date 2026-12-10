@@ -19,7 +19,7 @@ This will give full access to metadatax in your project and it will see every ch
 Run black to format your code:
 
 ```shell
-poetry run black admin meta_auth metadatax website
+uv run black admin meta_auth metadatax website
 ```
 
 ### In your project

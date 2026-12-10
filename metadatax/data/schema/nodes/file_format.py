@@ -1,4 +1,4 @@
-from django_extension.schema.types import ExtendedNode
+from django_sidekit.schema.types import ExtendedNode
 
 from metadatax.data.models import FileFormat
 

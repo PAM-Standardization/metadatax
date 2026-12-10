@@ -1,5 +1,5 @@
 from django import forms
-from django_extension.schema.mutations import ModelDeleteMutation, ExtendedModelFormMutation
+from django_sidekit.schema.mutations import ModelDeleteMutation, ExtendedModelFormMutation
 
 from metadatax.ontology.models import Sound
 

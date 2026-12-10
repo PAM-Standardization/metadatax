@@ -1,5 +1,5 @@
 import graphene
-from django_extension.schema.types import ExtendedNode
+from django_sidekit.schema.types import ExtendedNode
 from metadatax.common.models import Person, Team, Institution, ContactRelation
 from metadatax.common.schema.unions import ContactUnion
 
