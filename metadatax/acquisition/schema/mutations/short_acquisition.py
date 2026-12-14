@@ -3,7 +3,6 @@ from django.db import transaction
 from graphene_django.types import ErrorType
 
 from metadatax.acquisition.models import Site
-from metadatax.common.schema.mutations import ResponsibilityMutation
 from metadatax.data.schema.mutations.visual_observation import VisualObservationForm
 from .channel_configuration import ChannelConfigurationInput, ChannelConfigurationForm
 from .deployment import DeploymentForm
@@ -24,7 +23,6 @@ class ImportShortAcquisition(graphene.Mutation):
         input_data = channel_configuration
         sid = transaction.savepoint()
         errors = []
-        responsible_parties = []
 
         for index in range(0, len(input_data)):
             can_save_full_data = True
@@ -45,26 +43,8 @@ class ImportShortAcquisition(graphene.Mutation):
                     name=campaign_data,
                 )[0].id
 
-            responsibility_data = deployment_data.pop("responsible_parties", None)
-            if responsibility_data:
-                for k in range(0, len(responsibility_data)):
-                    d = responsibility_data[k]
-                    d_mutation = ResponsibilityMutation()
-                    d_payload = d_mutation.mutate(None, info=info, input=d)
-                    if d_payload.responsibility:
-                        responsible_parties.append(d_payload.responsibility)
-                    if d_payload.errors:
-                        for e in d_payload.errors:
-                            errors.append(
-                                ErrorType(
-                                    field=f"{index}-deployment-responsible_parties-{k}-{e.field}",
-                                    messages=e.messages,
-                                )
-                            )
-
             visual_observations_data = deployment_data.pop("visual_observations", None)
 
-            deployment_data["responsible_parties"] = [c.id for c in responsible_parties]
             deployment_form = DeploymentForm(data=deployment_data)
             if deployment_form.is_valid():
                 data["deployment"] = deployment_form.save().id
