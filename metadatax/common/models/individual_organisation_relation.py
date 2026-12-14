@@ -1,4 +1,5 @@
 import datetime
+from typing import Optional
 
 from django.db import models
 from django.db.models import Q
@@ -6,11 +7,17 @@ from django_extension.models import ExtendedQuerySet
 
 
 class IndividualOrganisationRelationQuerySet(ExtendedQuerySet):
-    def current(self):
-        return self.filter(
-            (Q(from_date__lte=datetime.date.today()) | Q(from_date__isnull=True))
-            & (Q(to_date__gte=datetime.date.today()) | Q(to_date__isnull=True))
-        )
+    @classmethod
+    def current_filter(cls):
+        return (Q(from_date__lte=datetime.date.today()) | Q(from_date__isnull=True)) & (
+                Q(to_date__gte=datetime.date.today()) | Q(to_date__isnull=True))
+
+    def current(self, is_current: Optional[bool] = None):
+        if is_current is None:
+            return self.all()
+        if is_current:
+            return self.filter(self.current_filter())
+        return self.filter(~self.current_filter())
 
 
 class IndividualOrganisationRelation(models.Model):

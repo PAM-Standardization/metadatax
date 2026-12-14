@@ -26,7 +26,7 @@ class CreateOnlineResourceMutation(DjangoModelFormMutation):
 class UpdateOnlineResourceForm(forms.ModelForm):
     class Meta:
         model = OnlineResource
-        exclude = ('contact_info',)
+        exclude = ('contact',)
 
 
 class UpdateOnlineResourceMutation(DjangoModelFormMutation):

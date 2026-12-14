@@ -1,5 +1,6 @@
 from django import forms
 from django_extension.schema.mutations import ModelDeleteMutation
+import graphene
 from graphene_django.forms.mutation import DjangoModelFormMutation
 
 from metadatax.common.models import IndividualOrganisationRelation
@@ -16,7 +17,7 @@ __all__ = [
 class IndividualOrganisationRelationForm(forms.ModelForm):
     class Meta:
         model = IndividualOrganisationRelation
-        exclude = ('id',)
+        fields = '__all__'
 
 
 class CreateIndividualOrganisationRelationMutation(DjangoModelFormMutation):
@@ -28,6 +29,9 @@ class CreateIndividualOrganisationRelationMutation(DjangoModelFormMutation):
 class UpdateIndividualOrganisationRelationMutation(DjangoModelFormMutation):
     class Meta:
         form_class = IndividualOrganisationRelationForm
+
+    class Input:
+        id = graphene.ID(required=True)
 
 
 class DeleteIndividualOrganisationRelationMutation(ModelDeleteMutation):

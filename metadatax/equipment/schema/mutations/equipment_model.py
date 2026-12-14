@@ -3,11 +3,12 @@ from django import forms
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from graphene_django.types import ErrorType
+
+from metadatax.common.models import Responsibility
 from metadatax.equipment.forms import AcousticDetectorSpecificationForm, RecorderSpecificationForm, \
     HydrophoneSpecificationForm, \
     StorageSpecificationForm
 from metadatax.equipment.models import EquipmentModel, EquipmentModelSpecification
-
 from .specifications import AcousticDetectorSpecificationInput, RecorderSpecificationInput, \
     HydrophoneSpecificationInput, StorageSpecificationInput
 from ..nodes import EquipmentModelNode
@@ -21,7 +22,7 @@ class EquipmentModelForm(forms.ModelForm):
 
 class EquipmentModelInput(graphene.InputObjectType):
     name = graphene.String(required=True)
-    provider = graphene.ID(required=True)
+    distributor_organisation = graphene.ID(required=True)
 
     battery_slots_count = graphene.Int(required=False)
     battery_type = graphene.String(required=False)
@@ -50,6 +51,11 @@ class CreateEquipmentModel(graphene.Mutation):
         hydrophone_specification_data = input.pop("hydrophone_specification", None)
         storage_specification_data = input.pop("storage_specification", None)
 
+        input['distributor'] = Responsibility.objects.get_or_create(
+            role=Responsibility.Role.DISTRIBUTOR,
+            organisation_id=input.pop("distributor_organisation"),
+        )
+
         model_form = EquipmentModelForm(data=dict(input))
 
         if not model_form.is_valid():
@@ -72,8 +78,10 @@ class CreateEquipmentModel(graphene.Mutation):
                     errors.append(ErrorType(field=f"acoustic_detector_specification-{field}", messages=messages))
 
         if recorder_specification_data is not None:
-            recorder_specification_data['storage_maximum_capacity_0'] = recorder_specification_data.pop("storage_maximum_capacity_amount", None)
-            recorder_specification_data['storage_maximum_capacity_1'] = recorder_specification_data.pop("storage_maximum_capacity_unit", None)
+            recorder_specification_data['storage_maximum_capacity_0'] = recorder_specification_data.pop(
+                "storage_maximum_capacity_amount", None)
+            recorder_specification_data['storage_maximum_capacity_1'] = recorder_specification_data.pop(
+                "storage_maximum_capacity_unit", None)
             spec_form = RecorderSpecificationForm(data=dict(recorder_specification_data))
 
             if spec_form.is_valid():

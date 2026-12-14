@@ -11,7 +11,8 @@ from .organisation import *
 
 
 class CommonMutation(ObjectType):
-    responsibility = ResponsibilityMutation.Field()
+    # Responsibility
+    create_responsibility = CreateResponsibilityMutation.Field()
 
     # Individual
     create_individual = CreateIndividualMutation.Field()
@@ -28,10 +29,10 @@ class CommonMutation(ObjectType):
     update_individual_organisation_relation = UpdateIndividualOrganisationRelationMutation.Field()
     delete_individual_organisation_relation = DeleteIndividualOrganisationRelationMutation.Field()
 
-    # (Individual|Organisation).ContactInfo
-    create_contact_info = CreateContactMutation.Field()
-    update_contact_info = UpdateContactMutation.Field()
-    delete_contact_info = DeleteContactMutation.Field()
+    # (Individual|Organisation).Contact
+    create_contact = CreateContactMutation.Field()
+    update_contact = UpdateContactMutation.Field()
+    delete_contact = DeleteContactMutation.Field()
 
     # ResponsibleParty.ContactInfo.Address
     create_address = CreateAddressMutation.Field()

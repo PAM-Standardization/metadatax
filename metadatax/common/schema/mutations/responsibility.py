@@ -4,7 +4,7 @@ from graphene_django.forms.mutation import DjangoModelFormMutation
 from metadatax.common.models import Responsibility
 
 __all__ = [
-    'ResponsibilityMutation',
+    'CreateResponsibilityMutation',
 ]
 
 
@@ -14,6 +14,7 @@ class ResponsibilityForm(forms.ModelForm):
         fields = '__all__'
 
 
-class ResponsibilityMutation(DjangoModelFormMutation):
+class CreateResponsibilityMutation(DjangoModelFormMutation):
     class Meta:
         form_class = ResponsibilityForm
+        exclude_fields = ('id',)

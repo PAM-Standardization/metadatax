@@ -31,7 +31,7 @@ class CreateAddressMutation(DjangoModelFormMutation):
 class UpdateAddressForm(forms.ModelForm):
     class Meta:
         model = Address
-        exclude = ('contact_info',)
+        exclude = ('contact',)
 
 
 class UpdateAddressMutation(DjangoModelFormMutation):

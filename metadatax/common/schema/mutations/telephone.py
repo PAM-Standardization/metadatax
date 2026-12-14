@@ -36,7 +36,7 @@ class CreateTelephoneMutation(DjangoModelFormMutation):
 class UpdateTelephoneForm(forms.ModelForm):
     class Meta:
         model = Telephone
-        exclude = ('contact_info',)
+        exclude = ('contact',)
 
 
 class UpdateTelephoneMutation(DjangoModelFormMutation):
