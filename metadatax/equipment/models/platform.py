@@ -13,7 +13,7 @@ class Platform(models.Model):
     def __str__(self):
         if self.name:
             return f"{self.name} ({self.type})"
-        return self.type
+        return str(self.type)
 
     responsible_parties = models.ManyToManyField(
         to='common.Responsibility',

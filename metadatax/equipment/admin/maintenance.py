@@ -37,6 +37,7 @@ class MaintenanceAdmin(ExtendedModelAdmin):
         "platform",
         "equipment",
     ]
+    filter_horizontal = ["responsible_parties", ]
     inlines = [
         MaintenanceResponsiblePartiesInline
     ]
