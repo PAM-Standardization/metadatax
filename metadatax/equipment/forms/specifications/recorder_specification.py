@@ -7,5 +7,3 @@ class RecorderSpecificationForm(forms.ModelForm):
     class Meta:
         model = RecorderSpecification
         fields = '__all__'
-
-

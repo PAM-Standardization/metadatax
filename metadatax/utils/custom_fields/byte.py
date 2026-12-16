@@ -326,5 +326,3 @@ class ByteWidget(MultiWidget):
 
     def value_from_datadict(self, data, files, name):
         return super().value_from_datadict(data, files, name) or data
-
-

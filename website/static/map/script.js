@@ -118,4 +118,3 @@ window.onload = function () {
     map.addLayer(markers);
     L.control.scale().addTo(map);
 }
-
