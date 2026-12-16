@@ -14,5 +14,7 @@ repos:
         args:
             - --fix
             - --select=E4,E7,E9,F
+        exclude: "."
     # Run the formatter.
     -   id: ruff-format
+        exclude: "."
