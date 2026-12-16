@@ -32,6 +32,7 @@ class Responsibility(models.Model):
 
     class Meta:
         db_table = "mx_common_responsibility"
+        verbose_name_plural = 'Responsibilities'
         unique_together = ('role', 'individual', 'organisation')
         constraints = [
             models.CheckConstraint(

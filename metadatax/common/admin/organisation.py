@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django_extension.admin import ExtendedModelAdmin
 
-from metadatax.common.models import Organisation
+from metadatax.common.models import Organisation, IndividualOrganisationRelation
 from .inlines import OrganisationEmployeesInline
 
 
@@ -21,4 +21,11 @@ class OrganisationAdmin(ExtendedModelAdmin):
 
     @admin.display(description="Current employees")
     def current_employees(self, obj: Organisation) -> str:
-        return self.list_queryset(queryset=obj.employees.all(), allow_edit=True)
+        def rel_to_str(rel: IndividualOrganisationRelation):
+            return str(rel.individual)
+
+        # noinspection bad-argument-type
+        return self.list_queryset(
+            queryset=obj.employees.all(),
+            to_str=rel_to_str
+        )
