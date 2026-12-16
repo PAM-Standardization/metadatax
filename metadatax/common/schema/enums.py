@@ -1,27 +1,37 @@
 from django_extension.schema.types import ExtendedEnumType
-import graphene
 
-from metadatax.common.models import Role, Accessibility
+from metadatax.common.models import Accessibility, Responsibility, Telephone
 
 __all__ = [
     'AccessibilityEnum',
     'RoleEnum',
-    'ContactTypeEnum',
+    'NumberTypeEnum',
 ]
 
 
 class RoleEnum(ExtendedEnumType):
     class Meta:
-        enum = Role
+        enum = Responsibility.Role
 
-    MainContact = 'MC'
-    Funder = 'F'
-    ProjectOwner = 'PO'
-    ProjectManager = 'PM'
-    DatasetSupplier = 'DS'
-    DatasetProducer = 'DP'
-    ProductionDatabase = 'PD'
-    ContactPoint = 'CP'
+    ResourceProvider = "RP"
+    Custodian = "Custodian"
+    Owner = "Owner"
+    User = "User"
+    Distributor = "Distrib"
+    Originator = "Origin"
+    PointOfContact = "PC"
+    PrincipalInvestigator = "PI"
+    Processor = "Process"
+    Author = "Author"
+    Sponsor = "Sponsor"
+    CoAuthor = "CA"
+    Collaborator = "Collab"
+    Editor = "Edit"
+    Mediator = "Med"
+    RightsHolder = "RH"
+    Contributor = "Contrib"
+    Funder = "Funder"
+    Stakeholder = "SH"
 
 
 class AccessibilityEnum(ExtendedEnumType):
@@ -33,15 +43,10 @@ class AccessibilityEnum(ExtendedEnumType):
     OpenAccess = 'O'
 
 
-class ContactTypeEnum(graphene.Enum):
-    person = 'person'
-    team = 'team'
-    institution = 'institution'
+class NumberTypeEnum(ExtendedEnumType):
+    class Meta:
+        enum = Telephone.NumberType
 
-    @staticmethod
-    def choices() -> list[tuple[str, str]]:
-        return [
-            (ContactTypeEnum.person, 'person'),
-            (ContactTypeEnum.team, 'team'),
-            (ContactTypeEnum.institution, 'institution'),
-        ]
+    Voice = "voice"
+    Fax = "facsimile"
+    SMS = "sms"

@@ -1,50 +1,53 @@
 from django.contrib import admin
 from django_extension.admin import ExtendedModelAdmin
 
-from metadatax.equipment.forms.platform import PlatformForm
 from metadatax.equipment.models import Platform
 from metadatax.equipment.serializers.platform import PlatformSerializer
+
+
+class PlatformResponsiblePartiesInline(admin.TabularInline):
+    model = Platform.responsible_parties.through
+    extra = 0
+    verbose_name = 'Responsible party'
+    verbose_name_plural = 'Responsible parties'
 
 
 @admin.register(Platform)
 class PlatformAdmin(ExtendedModelAdmin):
     actions = ["export", ]
     serializer = PlatformSerializer
-    form = PlatformForm
     list_display = [
         "name",
         "type",
-        "owner_display",
-        "provider",
+        "list_responsible_parties",
         "description",
     ]
     search_fields = [
         "name",
         "type__name",
-        "provider__name",
-        "provider__mail",
+        "responsible_parties__organisation__name",
+        "responsible_parties__individual__firstname",
+        "responsible_parties__individual__lastname",
     ]
     list_filter = [
         "type",
     ]
     autocomplete_fields = [
         "type",
-        "provider",
     ]
     fieldsets = [
         (None, {
             'fields': [
-                "owner",
-                "provider",
                 "type",
                 "name",
                 "description",
             ],
         }),
     ]
+    inlines = [
+        PlatformResponsiblePartiesInline
+    ]
 
-    @admin.display(description="Owner")
-    def owner_display(self, platform: Platform):
-        if platform.owner is None:
-            return self.get_empty_value_display()
-        return f"{platform.owner.__class__.__name__}: {platform.owner}"
+    @admin.display(description='Responsible parties')
+    def list_responsible_parties(self, obj: Platform):
+        return self.list_queryset(obj.responsible_parties.all())

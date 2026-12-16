@@ -2,8 +2,6 @@
 
 from django.db import migrations
 
-from metadatax.common.models import Role
-
 
 class MigrationAction:
     def __init__(self, apps, _):
@@ -207,7 +205,7 @@ class MigrationAction:
         )
 
     def migrate_channel_configuration_recorder_specifications_format_through(
-        self, old_projects
+            self, old_projects
     ):
         self.ChannelConfigurationRecorderSpecificationFormatThrough.objects.bulk_create(
             [
@@ -225,7 +223,7 @@ class MigrationAction:
         project_contacts = []
         for project in old_projects:
             for relation in project.responsible_parties.through.objects.filter(
-                project_id=project.id
+                    project_id=project.id
             ):
                 institution, _ = self.Institution.objects.get_or_create(
                     name=relation.institution.name,
@@ -234,7 +232,7 @@ class MigrationAction:
                 )
                 contact_role, _ = self.ContactRole.objects.get_or_create(
                     institution=institution,
-                    role=Role.MAIN_CONTACT,
+                    role="MC",
                 )
                 project_contacts.append(
                     self.ProjectContactThrough(
@@ -258,7 +256,7 @@ class MigrationAction:
                 )
                 contact_role, _ = self.ContactRole.objects.get_or_create(
                     institution=institution,
-                    role=Role.CONTACT_POINT,
+                    role="CP",
                 )
                 deployment_contacts.append(
                     self.DeploymentContactThrough(
@@ -314,17 +312,17 @@ class MigrationAction:
             ignore_conflicts=True,
         )
         is_unknown = (
-            len(
-                [
-                    True
-                    for project in old_projects
-                    for deployment in project.deployments.all()
-                    for channel in deployment.channelconfiguration_set.all()
-                    for file in channel.file_set.all()
-                    if file.format is None
-                ]
-            )
-            > 0
+                len(
+                    [
+                        True
+                        for project in old_projects
+                        for deployment in project.deployments.all()
+                        for channel in deployment.channelconfiguration_set.all()
+                        for file in channel.file_set.all()
+                        if file.format is None
+                    ]
+                )
+                > 0
         )
         if is_unknown:
             unknown_format, _ = self.FileFormat.objects.get_or_create(name="[Unknown]")

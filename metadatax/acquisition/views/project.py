@@ -8,10 +8,10 @@ from metadatax.acquisition.serializers import ProjectSerializer
 class ProjectViewSet(
     mixins.CreateModelMixin, mixins.UpdateModelMixin, viewsets.ReadOnlyModelViewSet
 ):
-    queryset = Project.objects.select_related("project_type",).prefetch_related(
-        "contacts",
-        "contacts__contact",
-        "contacts__institution",
+    queryset = Project.objects.select_related("project_type", ).prefetch_related(
+        "responsible_parties",
+        "responsible_parties__individual",
+        "responsible_parties__organisation",
     )
     serializer_class = ProjectSerializer
     permission_classes = [
@@ -19,12 +19,10 @@ class ProjectViewSet(
     ]
     search_fields = [
         "name",
-        "contacts__role",
-        "contacts__contact__first_name",
-        "contacts__contact__last_name",
-        "contacts__contact__mail",
-        "contacts__institution__name",
-        "contacts__institution__mail",
+        "responsible_parties__role",
+        "responsible_parties__organisation__name",
+        "responsible_parties__individual__firstname",
+        "responsible_parties__individual__lastname",
         "accessibility",
         "doi",
         "project_type__name",

@@ -9,9 +9,8 @@ class PlatformViewSet(
     mixins.CreateModelMixin, mixins.UpdateModelMixin, viewsets.ReadOnlyModelViewSet
 ):
     queryset = Platform.objects.select_related(
-        "provider",
         "type",
-    )
+    ).prefetch_related('responsible_parties')
     serializer_class = PlatformSerializer
     permission_classes = [
         IsAuthenticatedOrReadOnly,

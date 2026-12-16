@@ -7,7 +7,7 @@ from django_extension.admin import ExtendedModelAdmin
 from metadatax.acquisition.models import Project, Financing
 from metadatax.acquisition.serializers import ProjectExportSerializer
 from metadatax.common.models import Accessibility
-from .inlines import CampaignInline, SiteInline, ProjectContactInline
+from .inlines import CampaignInline, SiteInline, ProjectResponsiblePartiesInline
 
 
 class ProjectForm(forms.ModelForm):
@@ -25,13 +25,13 @@ class ProjectForm(forms.ModelForm):
 @admin.register(Project)
 class ProjectAdmin(ExtendedModelAdmin):
     """Project presentation in DjangoAdmin"""
-    actions = ["export",]
+    actions = ["export", ]
 
     serializer = ProjectExportSerializer
     form = ProjectForm
     list_display = [
         "name",
-        "list_contacts",
+        "list_responsible_parties",
         "accessibility",
         "doi",
         "project_type",
@@ -54,9 +54,9 @@ class ProjectAdmin(ExtendedModelAdmin):
     filter_horizontal = [
         "related_bibliography",
     ]
-    exclude = ("contacts",)
+    exclude = ("responsible_parties",)
     inlines = [
-        ProjectContactInline,
+        ProjectResponsiblePartiesInline,
         CampaignInline,
         SiteInline,
     ]
@@ -64,10 +64,10 @@ class ProjectAdmin(ExtendedModelAdmin):
         "project_type",
     ]
 
-    @admin.display(description="Contacts")
-    def list_contacts(self, obj: Project) -> str:
+    @admin.display(description="Responsible parties")
+    def list_responsible_parties(self, obj: Project) -> str:
         """Display readable list of responsible_parties"""
-        return mark_safe("<br/>".join([str(role) for role in obj.contacts.all()]))
+        return self.list_queryset(obj.responsible_parties.all())
 
     @admin.display(description="Campaigns")
     def list_campaigns(self, obj: Project) -> str:

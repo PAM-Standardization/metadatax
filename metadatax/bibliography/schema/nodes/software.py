@@ -1,9 +1,12 @@
+from django.db.models import QuerySet
 import graphene
 from django_extension.schema.types import ExtendedNode
+from graphql import GraphQLResolveInfo
 
 from metadatax.bibliography.models import Software
 from metadatax.bibliography.schema.enums import BibliographyStatusEnum, BibliographyTypeEnum
 from metadatax.common.schema.nodes.tag import TagNode
+from .author import AuthorNode
 
 
 class SoftwareNode(ExtendedNode):
@@ -11,6 +14,7 @@ class SoftwareNode(ExtendedNode):
     status = graphene.NonNull(BibliographyStatusEnum)
 
     tags = graphene.List(TagNode)
+    authors = graphene.List(AuthorNode)
 
     publication_place = graphene.String(required=True)
 
@@ -37,3 +41,6 @@ class SoftwareNode(ExtendedNode):
             "status": ["exact"],
             "publication_date": ["exact", "lt", "lte", "gt", "gte"],
         }
+
+    def resolve_authors(self: Software, info: GraphQLResolveInfo) -> QuerySet:
+        return self.authors.all()

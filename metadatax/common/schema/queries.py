@@ -6,14 +6,13 @@ from .nodes import *
 
 
 class CommonQuery(ObjectType):
-    # Person
-    all_persons = DjangoPaginationConnectionField(PersonNode)
-    person_by_id = ByIdField(PersonNode)
+    # Responsibility
+    all_responsibilities = DjangoPaginationConnectionField(ResponsibilityNode)
 
-    # Team
-    all_teams = DjangoPaginationConnectionField(TeamNode)
-    team_by_id = ByIdField(TeamNode)
+    # Individuals
+    all_individuals = DjangoPaginationConnectionField(IndividualNode)
+    individual_by_id = ByIdField(IndividualNode)
 
-    # Institution
-    all_institutions = DjangoPaginationConnectionField(InstitutionNode)
-    institution_by_id = ByIdField(InstitutionNode)
+    # Organisations
+    all_organisations = DjangoPaginationConnectionField(OrganisationNode)
+    organisation_by_id = ByIdField(OrganisationNode)

@@ -3,10 +3,11 @@ from django.db.models import QuerySet, Exists, OuterRef
 from django_extension.filters import ExtendedFilterSet
 from django_extension.schema.types import ExtendedNode
 from django_filters import BooleanFilter
+import graphene
 from graphene import String
 import graphene_django_optimizer
 
-from metadatax.common.schema.unions import ContactUnion
+from metadatax.common.schema import ResponsibilityNode
 from metadatax.equipment.models import Equipment, EquipmentModelSpecification, StorageSpecification, \
     RecorderSpecification, HydrophoneSpecification, AcousticDetectorSpecification
 from .equipment_model import EquipmentModelNode
@@ -71,16 +72,12 @@ class EquipmentFilterSet(ExtendedFilterSet):
 
 class EquipmentNode(ExtendedNode):
     model = EquipmentModelNode()
+    owner = graphene.NonNull(ResponsibilityNode)
 
     class Meta:
         model = Equipment
         fields = "__all__"
         filterset_class = EquipmentFilterSet
-
-    owner = ContactUnion()
-
-    def resolve_owner(self: Equipment, info):
-        return self.owner
 
     display_name = String(required=True)
 

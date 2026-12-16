@@ -1,7 +1,7 @@
 from django.db import models
 
 from metadatax.bibliography.models import Bibliography
-from metadatax.common.models import Accessibility, ContactRelation
+from metadatax.common.models import Accessibility
 from metadatax.utils import custom_fields
 from .__enums__ import Financing
 from .project_type import ProjectType
@@ -20,10 +20,10 @@ class Project(models.Model):
     name = models.CharField(
         max_length=255, unique=True, help_text="Name of the project"
     )
-    contacts = models.ManyToManyField(
-        ContactRelation,
-        help_text="Should have at least one 'Main Contact'",  # TODO: constraint
-        related_name="projects",
+    responsible_parties = models.ManyToManyField(
+        to='common.Responsibility',
+        help_text="Should have at least one 'Point of Contact'",  # TODO: constraint
+        blank=True,
     )
 
     accessibility = models.CharField(

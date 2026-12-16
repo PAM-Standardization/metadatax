@@ -2,7 +2,6 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 
-from metadatax.common.models import ContactRelation
 from metadatax.equipment.models import Platform
 from metadatax.utils import custom_fields
 from .campaign import Campaign
@@ -99,11 +98,9 @@ class Deployment(models.Model):
         null=True,
         help_text="Name of the vehicle associated with the recovery.",
     )
-    contacts = models.ManyToManyField(
-        to=ContactRelation,
-        related_name="deployments",
+    responsible_parties = models.ManyToManyField(
+        to='common.Responsibility',
         blank=True,
-        help_text="Contacts related to the deployment.",
     )
     description = models.TextField(
         blank=True,

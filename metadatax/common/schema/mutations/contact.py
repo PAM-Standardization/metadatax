@@ -1,50 +1,63 @@
 from django import forms
-from django.contrib.contenttypes.models import ContentType
-from django.db import transaction
+from django_extension.schema.mutations import ModelDeleteMutation
 import graphene
-from graphene import Field
+from graphene_django.forms.mutation import DjangoModelFormMutation
 from graphene_django.types import ErrorType
 
-from metadatax.common.models import ContactRelation
-from ..enums import RoleEnum, ContactTypeEnum
-from ..nodes import ContactRelationNode
+from metadatax.common.models import Contact, Individual, Organisation
+
+__all__ = [
+    'CreateContactMutation',
+    'UpdateContactMutation',
+    'DeleteContactMutation',
+]
 
 
-class ContactInput(graphene.InputObjectType):
-    role = graphene.NonNull(RoleEnum)
-    contact_type = graphene.NonNull(ContactTypeEnum)
-    contact_id = graphene.NonNull(graphene.ID)
-
-
-class ContactForm(forms.ModelForm):
+class CreateContactForm(forms.ModelForm):
     class Meta:
-        model = ContactRelation
+        model = Contact
+        exclude = ('id',)
+
+
+class CreateContactMutation(DjangoModelFormMutation):
+    class Meta:
+        form_class = CreateContactForm
+        exclude_fields = ('id',)
+
+    class Input:
+        individual = graphene.ID()
+        organisation = graphene.ID()
+
+    @classmethod
+    def mutate_and_get_payload(cls, root, info, **kwargs):
+        party: Individual | Organisation | None = None
+        if kwargs.get('individual'):
+            party = Individual.objects.get(pk=kwargs.pop('individual'))
+        if kwargs.get('organisation'):
+            if party:
+                return cls(
+                    errors=[ErrorType(field='organisation', messages=['Cannot give individual and organisation'])])
+            party = Organisation.objects.get(pk=kwargs.pop('organisation'))
+        if not party:
+            return cls(errors=[ErrorType(field='organisation', messages=['Should give individual or organisation'])])
+        data = super().mutate_and_get_payload(root, info, **kwargs)
+
+        party.contact_info.add(data.contact)
+        data.contact.refresh_from_db()
+        return data
+
+
+class UpdateContactForm(forms.ModelForm):
+    class Meta:
+        model = Contact
         fields = '__all__'
 
 
-class ContactMutation(graphene.Mutation):
-    class Arguments:
-        contact = graphene.NonNull(ContactInput)
+class UpdateContactMutation(DjangoModelFormMutation):
+    class Meta:
+        form_class = UpdateContactForm
 
-    contact = Field(ContactRelationNode)
-    errors = graphene.List(ErrorType)
 
-    @classmethod
-    @transaction.atomic
-    def mutate(cls, root, info, input):
-        errors = []
-
-        input['role'] = input['role'].value
-        input['contact_type'] = ContentType.objects.get(
-            app_label="common",
-            model=input.pop('contact_type').value,
-        ).id
-
-        form = ContactForm(data=input)
-        if form.is_valid():
-            return cls(contact=form.save())
-        else:
-            return cls(errors=[
-                ErrorType(field=field, messages=messages)
-                for field, messages in form.errors.items()
-            ])
+class DeleteContactMutation(ModelDeleteMutation):
+    class Meta:
+        model_class = Contact

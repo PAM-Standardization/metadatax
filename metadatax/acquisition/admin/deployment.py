@@ -14,7 +14,7 @@ from django_extension.admin import ExtendedModelAdmin
 
 from metadatax.acquisition.models import Deployment, DeploymentMobilePosition
 from metadatax.acquisition.serializers import DeploymentExportSerializer
-from .inlines import DeploymentContactInline
+from .inlines import DeploymentResponsiblePartiesInline
 
 
 class DeploymentForm(forms.ModelForm):
@@ -82,7 +82,7 @@ class DeploymentAdmin(ExtendedModelAdmin):
         "__str__",
         "name",
         "project",
-        "list_contacts",
+        "list_responsible_parties",
         "campaign_name",
         "site_name",
         "deployment_date",
@@ -144,7 +144,7 @@ class DeploymentAdmin(ExtendedModelAdmin):
         ),
     ]
     filter_horizontal = [
-        "contacts",
+        "responsible_parties",
     ]
     autocomplete_fields = [
         "project",
@@ -153,13 +153,13 @@ class DeploymentAdmin(ExtendedModelAdmin):
         "campaign",
     ]
     inlines = [
-        DeploymentContactInline
+        DeploymentResponsiblePartiesInline
     ]
 
-    @admin.display(description="Contacts")
-    def list_contacts(self, obj: Deployment) -> str:
+    @admin.display(description="Responsible parties")
+    def list_responsible_parties(self, obj: Deployment) -> str:
         """Display readable list of responsible_parties"""
-        return mark_safe("<br/>".join([str(role) for role in obj.contacts.all()]))
+        return self.list_queryset(obj.responsible_parties.all())
 
     @admin.display(description="Campaign")
     def campaign_name(self, obj: Deployment) -> str:

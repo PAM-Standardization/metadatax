@@ -1,10 +1,14 @@
-from .__enums__ import Role, Accessibility
+from .__enums__ import Accessibility
 
-from .institution import Institution
-from .person import Person
-from .team import Team
 from .tag import Tag
 
-from .person_institution_relation import PersonInstitutionRelation
-from .contact_relation import ContactRelation
+from .address import Address
+from .telephone import Telephone
+from .online_resource import OnlineResource
+from .contact import Contact
+from .individual import Individual
+from .organisation import Organisation
+from .individual_organisation_relation import IndividualOrganisationRelation, IndividualOrganisationRelationQuerySet
+from .responsibility import Responsibility
+
 from .tagged_item import TaggedItem

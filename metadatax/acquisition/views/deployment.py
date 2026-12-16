@@ -15,9 +15,9 @@ class DeploymentViewSet(
         "platform",
         "platform__type",
     ).prefetch_related(
-        "contacts",
-        "contacts__contact",
-        "contacts__institution",
+        "responsible_parties",
+        "responsible_parties__individual",
+        "responsible_parties__organisation",
     )
     serializer_class = DeploymentSerializer
     permission_classes = [
@@ -33,10 +33,8 @@ class DeploymentViewSet(
         "platform__type__name",
         "deployment_vessel",
         "recovery_vessel",
-        "contacts__role",
-        "contacts__contact__first_name",
-        "contacts__contact__last_name",
-        "contacts__contact__mail",
-        "contacts__institution__name",
-        "contacts__institution__mail",
+        "responsible_parties__role",
+        "responsible_parties__organisation__name",
+        "responsible_parties__individual__firstname",
+        "responsible_parties__individual__lastname",
     ]

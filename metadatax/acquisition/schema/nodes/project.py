@@ -2,14 +2,14 @@ import graphene
 from django_extension.schema.types import ExtendedNode
 
 from metadatax.acquisition.models import Project
-from metadatax.common.schema import AccessibilityEnum, ContactRelationNode
+from metadatax.common.schema import AccessibilityEnum, ResponsibilityNode
 from ..enums import FinancingEnum
 
 
 class ProjectNode(ExtendedNode):
     accessibility = AccessibilityEnum()
     financing = FinancingEnum()
-    contacts = graphene.List(ContactRelationNode)
+    responsible_parties = graphene.List(ResponsibilityNode)
 
     class Meta:
         model = Project
@@ -25,5 +25,5 @@ class ProjectNode(ExtendedNode):
             "financing": ["exact"],
         }
 
-    def resolve_contacts(self: Project, info):
-        return self.contacts.all()
+    def resolve_responsible_parties(self: Project, info):
+        return self.responsible_parties.all()
